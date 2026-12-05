@@ -404,6 +404,8 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
     var profile = profileDeductions(value('quickProfile'));
     var spouseInput = num('spouseDeduction');
     var dependentInput = num('dependentDeduction');
+    var useProfileDependent = value('dependentDeduction') === '';
+    var municipalityCount = num('municipalityCount');
     var estimatedSocialInsurance = estimateSocialInsurance(salary);
     return {
       salaryIncome: salary,
@@ -417,9 +419,9 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
       ideco: num('ideco'),
       spouseDeduction: spouseInput || profile.spouse,
       spouseDeductionInput: spouseInput,
-      dependentDeduction: dependentInput || profile.dependent,
+      dependentDeduction: useProfileDependent ? profile.dependent : dependentInput,
       dependentDeductionInput: dependentInput,
-      quickProfileApplied: !spouseInput && !dependentInput && (profile.spouse > 0 || profile.dependent > 0),
+      quickProfileApplied: (!spouseInput && profile.spouse > 0) || (useProfileDependent && profile.dependent > 0),
       otherDeductions: num('otherDeductions'),
       medicalDeduction: num('medicalDeduction'),
       housingCredit: num('housingCredit'),
@@ -427,11 +429,11 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
       residentIncomeLevyManual: value('residentIncomeLevy') !== '',
       donatedSoFar: num('donatedSoFar'),
       plannedDonation: num('plannedDonation'),
-      municipalityCount: num('municipalityCount'),
+      municipalityCount: municipalityCount,
       willFileReturn: checked('willFileReturn'),
       hasMedicalExpense: checked('hasMedicalExpense'),
       hasHousingCredit: checked('hasHousingCredit'),
-      overFiveMunicipalities: checked('overFiveMunicipalities'),
+      overFiveMunicipalities: checked('overFiveMunicipalities') || municipalityCount > 5,
       wantsOneStop: checked('wantsOneStop')
     };
   }
@@ -494,7 +496,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
       notices.push(notice('', '社会保険料は自動見積もり', '源泉徴収票の金額が未入力のため、年収から概算しています。実額が分かる場合は詳細欄に入れると見直しやすくなります。'));
     }
     if(data.quickProfileApplied){
-      notices.push(notice('', '家族構成から控除を仮置き', '詳細欄の配偶者控除・扶養控除が未入力のため、選んだ家族構成から控除額を仮置きしています。'));
+      notices.push(notice('', '家族構成から控除を仮置き', '詳細欄で金額を指定していない控除は、選んだ家族構成から仮置きしています。'));
     }
     if(data.residentIncomeLevyManual){
       notices.push(notice('', '住民税所得割額を優先', '2026年の所得に対応する2027年度の調整控除後・寄附金控除等の税額控除前の所得割額を使います。2026年度の通知書は前年所得のため、そのまま今年の確定値にはなりません。'));
@@ -530,7 +532,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
     if(data.wantsOneStop){
       if(data.willFileReturn || data.hasMedicalExpense || data.medicalDeduction > 0 || data.otherIncome > 200000){
         notices.push(notice('warn', 'ワンストップではなく確定申告寄り', '確定申告をする場合、ワンストップ特例の申請は無効になります。寄附金控除も確定申告に入れます。'));
-      } else if(data.overFiveMunicipalities || data.municipalityCount > 5) {
+      } else if(data.overFiveMunicipalities) {
         notices.push(notice('warn', '寄附先が5団体を超えています', 'ワンストップ特例は5団体以内が条件です。6団体以上なら確定申告で寄附金控除を確認します。'));
       } else {
         notices.push(notice('', 'ワンストップ特例の確認', '確定申告予定がなく、寄附先が5団体以内なら、ワンストップ特例で進めやすい条件です。'));
@@ -540,7 +542,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--teal);box-shadow:0 0 
     if(data.socialInsuranceAuto) order.push(route('源泉徴収票が出たら実額で見直す', '社会保険料等の金額が分かったら詳細欄に入れて、目安を近づけます。'));
     if(data.quickProfileApplied) order.push(route('家族構成の控除だけ確認', '配偶者控除や扶養控除の対象が合っているかだけ確認します。細かい金額が分かれば詳細欄で上書きできます。'));
     if(!data.residentIncomeLevyManual) order.push(route('2027年度の住民税所得割額を確認', '2026年の収入に対応する調整控除後・寄附金控除等の税額控除前の額を使います。前年所得の通知書は参考値です。'));
-    if(data.willFileReturn || data.hasMedicalExpense || data.medicalDeduction > 0 || data.otherIncome > 200000 || data.overFiveMunicipalities || data.municipalityCount > 5){
+    if(data.willFileReturn || data.hasMedicalExpense || data.medicalDeduction > 0 || data.otherIncome > 200000 || data.overFiveMunicipalities){
       order.push(route('確定申告に寄附金控除を入れる', 'ワンストップ特例ではなく、確定申告書の寄附金控除と住民税欄に反映します。'));
     } else {
       order.push(route('ワンストップ申請の期限を確認', '寄附先ごとに申請書やオンライン申請の期限を確認します。'));
