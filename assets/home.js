@@ -25,16 +25,169 @@
     error.hidden=true;answer.textContent=calculated.text;result.hidden=false;
     track('kazmio_tool_complete',{tool_slug:'home_diaper_stock',placement:'home_hero'});
   });
-  function openCatalog(id,focus){
-    var panel=document.getElementById(id);if(!panel||panel.tagName!=='DETAILS')return;
-    panel.open=true;if(focus){panel.scrollIntoView({block:'start'});var search=panel.querySelector('input');if(search)search.focus({preventScroll:true});}
+  const header=document.querySelector('.site-header');
+  const menu=document.getElementById('menu-toggle');
+  const dialog=document.getElementById('site-search');
+  const searchButton=document.getElementById('search-open');
+  const query=document.getElementById('site-query');
+  const output=document.getElementById('site-results');
+  const searchStatus=document.getElementById('site-status');
+  const navLinks=Array.from(header.querySelectorAll('nav a[href^="#"]'));
+  const sections=navLinks.map(link=>document.querySelector(link.hash));
+  const mobile=matchMedia('(max-width:860px)');
+  const search=root.KMSearch;
+  const entries=[];
+  let scope='all';
+
+  function updateHeader(){
+    const offset=header.offsetHeight+6;
+    const overContent=sections[0].getBoundingClientRect().top<=offset;
+    header.classList.toggle('on-paper',overContent||header.classList.contains('menu-open'));
+    let active=-1;
+    sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=offset+60)active=i;});
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)active=sections.length-1;
+    navLinks.forEach((link,i)=>{
+      if(i===active)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
+    });
   }
-  function hashCatalog(){var id;try{id=decodeURIComponent(location.hash.slice(1));}catch(e){return;}openCatalog(id,false);}
-  document.querySelectorAll('a[href="#tools"],a[href="#all-articles"]').forEach(function(link){link.addEventListener('click',function(event){event.preventDefault();var id=link.getAttribute('href').slice(1);if(location.hash!=='#'+id)history.pushState(null,'','#'+id);openCatalog(id,true);track('kazmio_home_catalog_open',{catalog:id});});});
-  document.querySelectorAll('[data-search]').forEach(function(input){
-    var list=document.getElementById(input.dataset.search),items=Array.from(list.querySelectorAll('[data-search-item]')),status=document.getElementById(list.id+'-status');
-    function filter(){var words=input.value.normalize('NFKC').toLocaleLowerCase('ja-JP').trim().split(/\s+/).filter(Boolean);var count=0;items.forEach(function(item){var text=item.textContent.normalize('NFKC').toLocaleLowerCase('ja-JP');var matches=words.every(function(word){return text.includes(word);});item.hidden=!matches;if(matches)count++;});status.textContent=words.length?(count?count+'件見つかりました。':'見つかりませんでした。別の言葉でお試しください。'):'全'+items.length+'件';}
-    input.addEventListener('input',filter);filter();
+  function showMenu(open){
+    header.classList.toggle('menu-open',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.setAttribute('aria-label',open?'メニューを閉じる':'メニューを開く');
+    updateHeader();
+    if(open)navLinks[0].focus({preventScroll:true});
+  }
+  header.querySelector('.header-actions').hidden=false;
+  menu.addEventListener('click',()=>showMenu(!header.classList.contains('menu-open')));
+  mobile.addEventListener('change',()=>showMenu(false));
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&header.classList.contains('menu-open')){
+      showMenu(false);menu.focus({preventScroll:true});
+    }
   });
-  window.addEventListener('hashchange',hashCatalog);window.addEventListener('popstate',hashCatalog);hashCatalog();
+  function dismissMenu(event){
+    if(header.classList.contains('menu-open')&&!header.contains(event.target))showMenu(false);
+  }
+  document.addEventListener('pointerdown',dismissMenu);
+  document.addEventListener('focusin',dismissMenu);
+  let pending=false;
+  function scheduleHeader(){
+    if(pending)return;
+    pending=true;
+    requestAnimationFrame(()=>{pending=false;updateHeader();});
+  }
+  window.addEventListener('scroll',scheduleHeader,{passive:true});
+  window.addEventListener('resize',scheduleHeader);
+  window.addEventListener('pageshow',scheduleHeader);
+  updateHeader();
+
+  // Keep real links in the page. Both the full lists and the dialog use this one index.
+  document.querySelectorAll('[data-search]').forEach(input=>{
+    const list=document.getElementById(input.dataset.search);
+    const state=document.getElementById(list.id+'-status');
+    const type=list.id==='tools-list'?'tools':'articles';
+    const items=Array.from(list.querySelectorAll('[data-search-item]'),item=>{
+      const link=item.querySelector('a'),href=link.getAttribute('href').split('/').pop();
+      const entry={item,link,href,type,key:search.index(link.textContent,href)};
+      entries.push(entry);return entry;
+    });
+    function filter(){
+      const terms=search.terms(input.value);
+      let total=0;
+      items.forEach(entry=>{
+        entry.item.hidden=!search.matches(entry.key,terms);
+        if(!entry.item.hidden)total++;
+      });
+      state.textContent=terms.length?(total?total+'件見つかりました。':'見つかりませんでした。別の言葉でお試しください。'):'全'+items.length+'件';
+    }
+    input.addEventListener('input',filter);filter();
+    const panel=list.closest('details');
+    const opener=document.querySelector('a[href="#'+panel.id+'"]');
+    panel.addEventListener('toggle',()=>{
+      opener.setAttribute('aria-expanded',String(panel.open));
+      if(!panel.open){
+        input.value='';filter();
+        if(location.hash==='#'+panel.id)history.replaceState(null,'',location.pathname+location.search);
+        opener.focus({preventScroll:true});opener.scrollIntoView({block:'nearest',behavior:'instant'});
+      }
+    });
+    opener.setAttribute('aria-expanded',String(panel.open));
+    opener.setAttribute('aria-controls',panel.id);
+  });
+
+  const scopes=Array.from(dialog.querySelectorAll('[data-scope]'));
+  const starts=['kids_size_check','outing_checklist','family_stay_search','furusato_tax_limit_check','diaper_size_check','toy_storage_guide','morning_outing_guide'];
+  const featured=entries.filter(e=>starts.includes(e.href.split('.')[0]));
+  function renderSearch(){
+    const terms=search.terms(query.value);
+    const initial=!terms.length&&scope==='all';
+    const matches=(initial?featured:entries).filter(e=>(scope==='all'||scope===e.type)&&search.matches(e.key,terms));
+    searchStatus.textContent=initial?'こんなときに':matches.length?matches.length+'件見つかりました。':'該当するページがありません。';
+    const rows=document.createDocumentFragment();
+    matches.forEach(entry=>{
+      const item=document.createElement('li'),link=entry.link.cloneNode(true);
+      link.dataset.placement='home_search';
+      if(entry.href==='myfirst_article.html'&&terms.some(t=>/かめら|insta|ぷれぜんと/.test(t))){
+        link.hash='insta20-gift';link.textContent='myFirstのキッズカメラ｜子どもへのプレゼント選び';
+      }
+      const label=document.createElement('small');
+      label.textContent=entry.type==='tools'?'ツール':'記事';
+      const arrow=document.createElement('span');arrow.className='icon i-arrow';arrow.setAttribute('aria-hidden','true');
+      link.prepend(label);link.append(arrow);item.append(link);rows.append(item);
+    });
+    if(!matches.length){
+      const item=document.createElement('li'),reset=document.createElement('button');
+      reset.type='button';reset.textContent='条件をリセットする';
+      reset.addEventListener('click',()=>{query.value='';setScope('all');query.focus();});
+      item.append(reset);rows.append(item);
+    }
+    output.replaceChildren(rows);output.scrollTop=0;
+  }
+  function setScope(value){
+    scope=value;scopes.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.scope===value)));renderSearch();
+  }
+  scopes.forEach(button=>button.addEventListener('click',()=>setScope(button.dataset.scope)));
+  query.addEventListener('input',renderSearch);
+  searchButton.addEventListener('click',()=>{
+    showMenu(false);document.dispatchEvent(new Event('home:pause'));
+    query.value='';setScope('all');dialog.showModal();query.focus();
+  });
+  document.getElementById('search-close').addEventListener('click',()=>dialog.close());
+  dialog.addEventListener('click',event=>{
+    if(event.target!==dialog)return;
+    const r=dialog.getBoundingClientRect();
+    if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();
+  });
+  dialog.addEventListener('close',()=>searchButton.focus({preventScroll:true}));
+
+  // One handler owns fragment navigation, including links from older articles.
+  function goTo(id,clicked){
+    if(['reviews','search-guides'].includes(id))id='articles';
+    const target=document.getElementById(id);
+    if(!target)return;
+    document.dispatchEvent(new CustomEvent('home:navigate',{detail:id}));
+    const catalog=target.tagName==='DETAILS';
+    if(catalog)target.open=true;
+    const focus=catalog?target.querySelector('input'):id==='top'?header.querySelector('.wordmark'):target;
+    if(id==='top')window.scrollTo({top:0,behavior:'instant'});
+    else target.scrollIntoView({block:'start',behavior:'instant'});
+    if(clicked||!catalog)focus.focus({preventScroll:true});
+    if(clicked&&catalog)track('kazmio_home_catalog_open',{catalog:id});
+    updateHeader();
+  }
+  document.addEventListener('click',event=>{
+    const link=event.target.closest('a[href^="#"]');
+    if(!link||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return;
+    const id=link.hash.slice(1);
+    if(!document.getElementById(id))return;
+    event.preventDefault();showMenu(false);
+    if(location.hash!==link.hash)history.pushState(null,'',link.hash);
+    goTo(id,true);
+  });
+  function followHash(){
+    if(!location.hash)return;
+    try{goTo(decodeURIComponent(location.hash.slice(1)),false);}catch(e){if(!(e instanceof URIError))throw e;}
+  }
+  window.addEventListener('hashchange',followHash);
+  if(location.hash)requestAnimationFrame(followHash);
 })(typeof window==='object'?window:globalThis);

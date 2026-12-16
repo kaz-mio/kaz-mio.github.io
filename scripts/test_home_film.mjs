@@ -15,7 +15,12 @@ test('production metadata, analytics and current BOOTH product preserved',()=>{
 });
 test('one hero, unique IDs, local media exists',()=>{
   assert.equal((html.match(/<h1\b/g)||[]).length,1);
-  assert.doesNotMatch(html,/class="home-hero"|src="assets\/home-life-hero.webp"/);
+  assert.doesNotMatch(html,/class="home-hero"/);
+  const hero=html.match(/<section class="home-film"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(hero && hero.includes('id="home-film-video"') && hero.includes('id="hero-title"'));
+  assert.doesNotMatch(hero,/src="assets\/home-life-hero.webp"/);
+  assert.equal((html.match(/<video\b/g)||[]).length,1);
+  assert.equal((html.match(/data-chapter="/g)||[]).length,movieChapters.length);
   const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
   for(const [,ref] of html.matchAll(/(?:href|src|data-src)="([^"]+)"/g)){
     if(/^(https?:|mailto:|data:)/.test(ref))continue;
