@@ -4,15 +4,13 @@ const SOURCE_DOCS = {
   rakuten: 'https://webservice.rakuten.co.jp/documentation/simple-hotel-search',
   rakutenKeyword: 'https://webservice.rakuten.co.jp/documentation/keyword-hotel-search',
   rakutenVacant: 'https://webservice.rakuten.co.jp/documentation/vacant-hotel-search',
-  jalan: 'https://www.jalan.net/jw/jwp0100/jww0101.do',
   hotpepper: 'https://webservice.recruit.co.jp/doc/hotpepper/reference.html',
   googlePlaces: 'https://developers.google.com/maps/documentation/places/web-service/text-search'
 };
 
-const FUNCTION_VERSION = '2026-12-30-search-privacy';
+const FUNCTION_VERSION = '2026-12-31-stay-links';
 const SEARCH_TRANSPORT = 'json-post-v1';
 const MAX_SEARCH_BYTES = 16 * 1024;
-const JALAN_KEY_MESSAGE = 'じゃらんWebサービス専用の半角数字16桁以下のAPIキーが必要です。リクルートWebサービス/ホットペッパーのキーでは利用できません。';
 
 const GEO_POINTS = [
   {tokens: ['東京ディズニー', '舞浜', '浦安'], lat: 35.6329, lng: 139.8804},
@@ -81,44 +79,6 @@ const GEO_POINTS = [
   {tokens: ['四国'], lat: 34.3428, lng: 134.0466},
   {tokens: ['九州'], lat: 33.5902, lng: 130.4207},
   {tokens: ['沖縄'], lat: 26.2124, lng: 127.6792}
-];
-
-const JALAN_PREF = {
-  北海道: '010000', 青森: '020000', 岩手: '030000', 宮城: '040000', 秋田: '050000',
-  山形: '060000', 福島: '070000', 栃木: '080000', 群馬: '090000', 茨城: '100000',
-  埼玉: '110000', 千葉: '120000', 東京: '130000', 神奈川: '140000', 山梨: '150000',
-  長野: '160000', 新潟: '170000', 富山: '180000', 石川: '190000', 福井: '200000',
-  静岡: '210000', 岐阜: '220000', 愛知: '230000', 三重: '240000', 滋賀: '250000',
-  京都: '260000', 大阪: '270000', 兵庫: '280000', 奈良: '290000', 和歌山: '300000',
-  鳥取: '310000', 島根: '320000', 岡山: '330000', 広島: '340000', 山口: '350000',
-  徳島: '360000', 香川: '370000', 愛媛: '380000', 高知: '390000', 福岡: '400000',
-  佐賀: '410000', 長崎: '420000', 熊本: '430000', 大分: '440000', 宮崎: '450000',
-  鹿児島: '460000', 沖縄: '470000'
-};
-
-const JALAN_AREA_RULES = [
-  {tokens: ['札幌', '大通', 'すすきの'], params: {pref: '010000', l_area: '010200'}},
-  {tokens: ['定山渓'], params: {pref: '010000', l_area: '010300'}},
-  {tokens: ['小樽', '余市'], params: {pref: '010000', l_area: '010500'}},
-  {tokens: ['ニセコ', 'ルスツ'], params: {pref: '010000', l_area: '010800'}},
-  {tokens: ['洞爺', '登別', '苫小牧'], params: {pref: '010000', l_area: '011100'}},
-  {tokens: ['函館', '湯の川'], params: {pref: '010000', l_area: '011400'}},
-  {tokens: ['旭川', '層雲峡'], params: {pref: '010000', l_area: '012000'}},
-  {tokens: ['富良野', '美瑛', 'トマム'], params: {pref: '010000', l_area: '012100'}},
-  {tokens: ['釧路', '阿寒', '根室'], params: {pref: '010000', l_area: '012600'}},
-  {tokens: ['帯広', '十勝'], params: {pref: '010000', l_area: '013200'}},
-  {tokens: ['東京駅', '銀座'], params: {pref: '130000', l_area: '136200'}},
-  {tokens: ['新宿'], params: {pref: '130000', l_area: '138000'}},
-  {tokens: ['渋谷'], params: {pref: '130000', l_area: '138300'}},
-  {tokens: ['舞浜', '浦安', '東京ディズニー'], params: {pref: '120000', l_area: '120500'}},
-  {tokens: ['横浜', 'みなとみらい'], params: {pref: '140000', l_area: '140200'}},
-  {tokens: ['箱根'], params: {pref: '140000', l_area: '141600'}},
-  {tokens: ['河口湖'], params: {pref: '150000', l_area: '150600'}},
-  {tokens: ['軽井沢'], params: {pref: '160000', l_area: '161400'}},
-  {tokens: ['白馬'], params: {pref: '160000', l_area: '162000'}},
-  {tokens: ['松本'], params: {pref: '160000', l_area: '162200'}},
-  {tokens: ['那覇'], params: {pref: '470000'}},
-  {tokens: ['沖縄', '恩納', '名護', '石垣', '宮古'], params: {pref: '470000'}}
 ];
 
 const privacyHeaders = {
@@ -226,7 +186,7 @@ exports.handler = async event => {
     const context = {type, q, destination, conditions, params};
     const providers = type === 'food'
       ? await Promise.all([searchHotpepper(context), searchGooglePlaces(context)])
-      : await Promise.all([searchRakuten(context), searchJalan(context), searchGooglePlaces(context)]);
+      : await Promise.all([searchRakuten(context), searchGooglePlaces(context)]);
     const items = providers
       .flatMap(provider => provider.items || [])
       .sort((a, b) => Number(b.score || 0) - Number(a.score || 0))
@@ -382,35 +342,6 @@ async function searchRakutenByKeyword(context, appId, headers) {
   };
 }
 
-async function searchJalan(context) {
-  const key = cleanText(process.env.JALAN_API_KEY, 32);
-  if (!key) return providerNotice('じゃらん', false, 'JALAN_API_KEY is not configured.');
-  if (!/^\d{1,16}$/.test(key)) return providerNotice('じゃらん', true, JALAN_KEY_MESSAGE);
-
-  const area = findJalanArea(context);
-  if (!area) return providerNotice('じゃらん', true, 'No supported Jalan area code was found.');
-
-  const params = new URLSearchParams({
-    key,
-    start: '1',
-    count: '6',
-    pict_size: '3',
-    ...area
-  });
-  if (hasAny(context.conditions, ['駐車場'])) params.set('parking', '1');
-  if (hasAny(context.conditions, ['大浴場', '洗い場付き風呂'])) params.set('pub_bath', '1');
-  if (hasAny(context.conditions, ['温泉'])) params.set('onsen', '1');
-  if (hasAny(context.conditions, ['貸切風呂', '家族風呂'])) params.set('prv_bath', '1');
-
-  try {
-    const xml = await fetchText(`https://jws.jalan.net/APILite/HotelSearch/V1/?${params.toString()}`);
-    const items = parseJalanHotels(xml).map(item => scoreItem(item, context, 'じゃらん'));
-    return {name: 'じゃらん', configured: true, items, source: SOURCE_DOCS.jalan};
-  } catch (error) {
-    return providerNotice('じゃらん', true, jalanError(error));
-  }
-}
-
 async function searchHotpepper(context) {
   const key = process.env.HOTPEPPER_API_KEY;
   if (!key) return providerNotice('ホットペッパー', false, 'HOTPEPPER_API_KEY is not configured.');
@@ -554,33 +485,6 @@ function normalizeRakuten(entry, context, options = {}) {
   }, context, '楽天トラベル');
 }
 
-function parseJalanHotels(xml) {
-  return [...xml.matchAll(/<Hotel>([\s\S]*?)<\/Hotel>/g)].slice(0, 6).map(match => {
-    const block = match[1];
-    return {
-      provider: 'じゃらん',
-      title: xmlValue(block, 'HotelName'),
-      url: xmlValue(block, 'HotelDetailURL'),
-      image: xmlValue(block, 'PictureURL'),
-      lat: normalizeCoordinate(xmlValue(block, 'Latitude') || xmlValue(block, 'Y'), 'lat'),
-      lng: normalizeCoordinate(xmlValue(block, 'Longitude') || xmlValue(block, 'X'), 'lng'),
-      price: '',
-      address: xmlValue(block, 'HotelAddress'),
-      access: xmlValue(block, 'AccessInformation'),
-      meta: compact([
-        xmlValue(block, 'HotelType'),
-        xmlValue(block, 'HotelCatchCopy'),
-        xmlValue(block, 'AccessInformation')
-      ]).join(' / '),
-      tags: compact([
-        xmlValue(block, 'HotelType'),
-        xmlValue(block, 'CheckInTime') ? `IN ${xmlValue(block, 'CheckInTime')}` : '',
-        xmlValue(block, 'CheckOutTime') ? `OUT ${xmlValue(block, 'CheckOutTime')}` : ''
-      ]).slice(0, 4)
-    };
-  }).filter(item => item.title);
-}
-
 function normalizeHotpepper(shop, context) {
   return scoreItem({
     provider: 'ホットペッパー',
@@ -676,24 +580,6 @@ function requestedGeo(context) {
   if (lat === null || lng === null) return null;
   // Only round the visitor's location. Preserve hotel and restaurant map markers.
   return {lat: Number(lat.toFixed(2)), lng: Number(lng.toFixed(2))};
-}
-
-function findJalanArea(context) {
-  const text = `${context.destination} ${context.q}`;
-  const rule = JALAN_AREA_RULES.find(item => item.tokens.some(token => text.includes(token)));
-  if (rule) return rule.params;
-  const pref = Object.keys(JALAN_PREF).find(name => text.includes(name));
-  if (pref) return {pref: JALAN_PREF[pref]};
-  if (text.includes('東北')) return {pref: JALAN_PREF.宮城};
-  if (text.includes('関東')) return {pref: JALAN_PREF.東京};
-  if (text.includes('甲信越')) return {pref: JALAN_PREF.長野};
-  if (text.includes('北陸')) return {pref: JALAN_PREF.石川};
-  if (text.includes('東海')) return {pref: JALAN_PREF.愛知};
-  if (text.includes('関西')) return {pref: JALAN_PREF.大阪};
-  if (text.includes('中国地方')) return {pref: JALAN_PREF.広島};
-  if (text.includes('四国')) return {pref: JALAN_PREF.香川};
-  if (text.includes('九州')) return {pref: JALAN_PREF.福岡};
-  return null;
 }
 
 function rakutenRequestReferer() {
@@ -854,13 +740,6 @@ function fetchTextWithHttps(url, options = {}) {
   });
 }
 
-async function fetchText(url) {
-  const res = await fetchWithTimeout(url);
-  const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return text;
-}
-
 async function fetchWithTimeout(url, options = {}) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8500);
@@ -901,24 +780,6 @@ function rakutenApiError(data) {
   return '';
 }
 
-function xmlValue(block, tag) {
-  const match = block.match(new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, 'i'));
-  return decodeXml(match ? match[1] : '');
-}
-
-function decodeXml(value) {
-  return String(value || '')
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&apos;/g, "'")
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
 function cleanText(value, max = 100) {
   return String(value || '').replace(/\s+/g, ' ').trim().slice(0, max);
 }
@@ -944,9 +805,4 @@ function providerNotice(name, configured, message) {
 function safeError(error) {
   // Upstream error strings can include keys, coordinates, and the full query URL.
   return error?.name === 'AbortError' ? '検索がタイムアウトしました。' : '検索結果を取得できませんでした。';
-}
-
-function jalanError(error) {
-  if (String(error?.message || '').includes('不正なアカウント')) return JALAN_KEY_MESSAGE;
-  return safeError(error);
 }

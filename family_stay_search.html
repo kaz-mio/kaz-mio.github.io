@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-v/dpmEZdPeDQEtjdL/thBHXYHOSbkPgznV8/DHd32/4=' 'sha256-VuOInO/pS241vXquWS6clbHUTybAk3c9tAro7G7glZY=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; worker-src 'none'; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src data: 'self' https://fonts.gstatic.com; img-src data: blob: 'self' https:; media-src 'self'; connect-src 'self' https://kaz-mio-family-trip-search.oqdsfy.workers.dev; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-v/dpmEZdPeDQEtjdL/thBHXYHOSbkPgznV8/DHd32/4=' 'sha256-5xN3zZXAMTkCzlFquxzyMlcBEcQxBCsopwq00YL2hAA=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; script-src-attr 'none'; worker-src 'none'; style-src 'unsafe-inline' 'self' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src data: 'self' https://fonts.gstatic.com; img-src data: blob: 'self' https:; media-src 'self'; connect-src 'self' https://kaz-mio-family-trip-search.oqdsfy.workers.dev; frame-src 'none'">
 <meta name="referrer" content="strict-origin">
 <script>
 // Consume shared filters before external scripts run, including older ?s= links.
@@ -462,7 +462,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
     <p class="compare-note" id="stayShareNote">宿のリンクで共有するのは地域・施設の新しさ・チェック項目だけです。日付、泊数、人数、子どもの年齢、自由入力、現在地は含みません。</p>
     <div class="providers">
       <a class="provider" id="rakutenLink" target="_blank" rel="noopener">楽天トラベル</a>
-      <a class="provider" id="jalanLink" target="_blank" rel="noopener">じゃらん</a>
+      <a class="provider" id="jalanLink" href="https://www.jalan.net/" target="_blank" rel="noopener noreferrer">じゃらんnet</a>
       <a class="provider" id="yahooLink" target="_blank" rel="noopener">Yahoo!トラベル</a>
       <a class="provider" id="ikyuLink" target="_blank" rel="noopener">一休.com</a>
       <a class="provider" id="bookingLink" target="_blank" rel="noopener">Booking.com</a>
@@ -492,7 +492,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
         <p class="map-note">地図のピンは候補の位置を見比べるための目安です。予約前に掲載元の住所とアクセスを確認してください。</p>
       </div>
       <div class="result-grid" id="stayResultGrid" aria-live="polite"></div>
-      <p class="compare-note">宿の設備や貸出品は部屋タイプ・プランで変わります。気になる候補は、掲載元の詳細ページと宿への確認で最終判断してください。Google Places はAPIキー設定後に周辺評価の補助候補として表示します。じゃらんのAPIデータを表示する場合は、<a href="https://www.jalan.net/jw/jwp0000/jww0001.do" target="_blank" rel="noopener">じゃらん Web サービス</a>を利用します。</p>
+      <p class="compare-note">宿の設備や貸出品は部屋タイプ・プランで変わります。気になる候補は、掲載元の詳細ページと宿への確認で最終判断してください。Google Places はAPIキー設定後に周辺評価の補助候補として表示します。じゃらんnetの宿は公式サイトで探せます。宿泊日・人数・設備の条件は移動先で指定してください。</p>
     </div>
     <p class="note">※「比較候補を更新」では楽天トラベルAPIの候補を表示します。日付を入れた場合は空室検索を優先し、日付がない場合や空室候補がない場合は施設検索に切り替えます。検索リンクは各掲載元の最新ページを開くための補助です。<br><span class="save-note">※選んだ条件はこのブラウザに自動で保存され、次に開いたときも残ります。</span></p>
     <p><a class="result-link" style="display:inline-block;padding:.7rem 0;font-size:.9rem;text-decoration:underline;text-underline-offset:.25em" href="family_trip_meal_guide.html#stay-transport" data-route-intent="stay_to_transport" data-placement="stay_results">宿までの送迎・レンタカーの確認ポイント →</a></p>
@@ -885,46 +885,56 @@ const destinationOptions = [
   ['九州', '九州'],
   ['沖縄', '沖縄']
 ];
+// Each subarea's third value is a public Jalan area code or prefecture slug.
 const areaOptions = {
   '北海道': [
-    ['札幌 小樽', '道央（札幌・小樽）'],
-    ['札幌 大通 すすきの', '札幌中心部（大通・すすきの）'],
-    ['札幌駅 周辺', '札幌駅周辺'],
-    ['定山渓 温泉', '定山渓温泉'],
-    ['小樽 余市 積丹', '小樽・余市・積丹'],
-    ['千歳 苫小牧 支笏湖', '千歳・苫小牧・支笏湖'],
-    ['登別 洞爺湖 室蘭', '登別・洞爺湖・室蘭'],
-    ['函館 道南', '道南（函館周辺）'],
-    ['函館 湯の川温泉', '函館・湯の川温泉'],
-    ['大沼 七飯 森', '大沼・七飯・森'],
-    ['松前 江差 奥尻', '松前・江差・奥尻'],
-    ['富良野 美瑛', '富良野・美瑛'],
-    ['旭川 旭山動物園', '旭川・旭山動物園周辺'],
-    ['層雲峡 上川', '層雲峡・上川'],
-    ['稚内 利尻 礼文', '稚内・利尻・礼文'],
-    ['留萌 増毛', '留萌・増毛'],
-    ['ニセコ ルスツ', 'ニセコ・ルスツ'],
-    ['洞爺湖 ニセコ ルスツ', '洞爺湖・ニセコ・ルスツ'],
-    ['夕張 岩見沢 空知', '夕張・岩見沢・空知'],
-    ['帯広 十勝', '十勝・帯広'],
-    ['十勝川温泉 帯広', '十勝川温泉・帯広'],
-    ['トマム 占冠', 'トマム・占冠'],
-    ['釧路 知床', '道東（釧路・知床）'],
-    ['釧路 阿寒湖 摩周湖', '釧路・阿寒湖・摩周湖'],
-    ['知床 斜里 羅臼', '知床・斜里・羅臼'],
-    ['網走 北見 紋別', '網走・北見・紋別'],
-    ['根室 中標津', '根室・中標津']
+    ['札幌 小樽', '道央（札幌・小樽）', 'hokkaido'],
+    ['札幌 大通 すすきの', '札幌中心部（大通・すすきの）', '010200'],
+    ['札幌駅 周辺', '札幌駅周辺', '010200'],
+    ['定山渓 温泉', '定山渓温泉', '010300'],
+    ['小樽 余市 積丹', '小樽・余市・積丹', '010500'],
+    ['千歳 苫小牧 支笏湖', '千歳・苫小牧・支笏湖', 'hokkaido'],
+    ['登別 洞爺湖 室蘭', '登別・洞爺湖・室蘭', '011100'],
+    ['函館 道南', '道南（函館周辺）', '011400'],
+    ['函館 湯の川温泉', '函館・湯の川温泉', '011400'],
+    ['大沼 七飯 森', '大沼・七飯・森', '011400'],
+    ['松前 江差 奥尻', '松前・江差・奥尻', '011400'],
+    ['富良野 美瑛', '富良野・美瑛', '012100'],
+    ['旭川 旭山動物園', '旭川・旭山動物園周辺', '012000'],
+    ['層雲峡 上川', '層雲峡・上川', '012000'],
+    ['稚内 利尻 礼文', '稚内・利尻・礼文', 'hokkaido'],
+    ['留萌 増毛', '留萌・増毛', '011700'],
+    ['ニセコ ルスツ', 'ニセコ・ルスツ', '010800'],
+    ['洞爺湖 ニセコ ルスツ', '洞爺湖・ニセコ・ルスツ', 'hokkaido'],
+    ['夕張 岩見沢 空知', '夕張・岩見沢・空知', '012900'],
+    ['帯広 十勝', '十勝・帯広', '013200'],
+    ['十勝川温泉 帯広', '十勝川温泉・帯広', '013200'],
+    ['トマム 占冠', 'トマム・占冠', '012100'],
+    ['釧路 知床', '道東（釧路・知床）', 'hokkaido'],
+    ['釧路 阿寒湖 摩周湖', '釧路・阿寒湖・摩周湖', '012600'],
+    ['知床 斜里 羅臼', '知床・斜里・羅臼', '012300'],
+    ['網走 北見 紋別', '網走・北見・紋別', '012300'],
+    ['根室 中標津', '根室・中標津', '012600']
   ],
-  '東北': [['仙台 松島', '仙台・松島'], ['青森 弘前', '青森・弘前'], ['盛岡 花巻', '盛岡・花巻'], ['秋田 角館', '秋田・角館'], ['山形 蔵王', '山形・蔵王'], ['会津 磐梯', '会津・磐梯']],
-  '関東': [['東京', '東京'], ['東京ディズニーリゾート周辺', '東京ディズニーリゾート周辺'], ['銀座 東京駅', '銀座・東京駅'], ['新宿 渋谷', '新宿・渋谷'], ['横浜 みなとみらい', '横浜・みなとみらい'], ['箱根', '箱根'], ['千葉 幕張', '千葉・幕張'], ['大宮 さいたま', '大宮・さいたま']],
-  '甲信越': [['軽井沢', '軽井沢'], ['長野 松本', '長野・松本'], ['白馬 安曇野', '白馬・安曇野'], ['山梨 河口湖', '山梨・河口湖'], ['新潟 越後湯沢', '新潟・越後湯沢']],
-  '北陸': [['金沢', '金沢'], ['富山', '富山'], ['福井', '福井'], ['加賀温泉郷', '加賀温泉郷']],
-  '東海': [['名古屋', '名古屋'], ['伊勢 志摩', '伊勢・志摩'], ['静岡 浜松', '静岡・浜松'], ['熱海 伊豆', '熱海・伊豆'], ['高山 下呂温泉', '高山・下呂温泉']],
-  '関西': [['大阪', '大阪'], ['京都', '京都'], ['神戸', '神戸'], ['奈良', '奈良'], ['和歌山 白浜', '和歌山・白浜'], ['淡路島', '淡路島']],
-  '中国地方': [['広島 宮島', '広島・宮島'], ['岡山 倉敷', '岡山・倉敷'], ['鳥取 米子', '鳥取・米子'], ['松江 出雲', '松江・出雲'], ['山口 萩', '山口・萩']],
-  '四国': [['高松 小豆島', '高松・小豆島'], ['松山 道後温泉', '松山・道後温泉'], ['高知', '高知'], ['徳島 鳴門', '徳島・鳴門']],
-  '九州': [['福岡 博多', '福岡・博多'], ['長崎', '長崎'], ['熊本 阿蘇', '熊本・阿蘇'], ['別府 湯布院', '別府・湯布院'], ['宮崎', '宮崎'], ['鹿児島', '鹿児島']],
-  '沖縄': [['那覇', '那覇'], ['恩納村', '恩納村'], ['名護 本部', '名護・本部'], ['石垣島', '石垣島'], ['宮古島', '宮古島']]
+  '東北': [['仙台 松島', '仙台・松島', 'miyagi'], ['青森 弘前', '青森・弘前', 'aomori'], ['盛岡 花巻', '盛岡・花巻', 'iwate'], ['秋田 角館', '秋田・角館', 'akita'], ['山形 蔵王', '山形・蔵王', 'yamagata'], ['会津 磐梯', '会津・磐梯', 'fukushima']],
+  '関東': [['東京', '東京', 'tokyo'], ['東京ディズニーリゾート周辺', '東京ディズニーリゾート周辺', '120500'], ['銀座 東京駅', '銀座・東京駅', '136200'], ['新宿 渋谷', '新宿・渋谷', 'tokyo'], ['横浜 みなとみらい', '横浜・みなとみらい', '140200'], ['箱根', '箱根', '141600'], ['千葉 幕張', '千葉・幕張', 'chiba'], ['大宮 さいたま', '大宮・さいたま', 'saitama']],
+  '甲信越': [['軽井沢', '軽井沢', '161400'], ['長野 松本', '長野・松本', 'nagano'], ['白馬 安曇野', '白馬・安曇野', 'nagano'], ['山梨 河口湖', '山梨・河口湖', 'yamanashi'], ['新潟 越後湯沢', '新潟・越後湯沢', 'niigata']],
+  '北陸': [['金沢', '金沢', '192000'], ['富山', '富山', 'toyama'], ['福井', '福井', 'fukui'], ['加賀温泉郷', '加賀温泉郷', '192600']],
+  '東海': [['名古屋', '名古屋', '230200'], ['伊勢 志摩', '伊勢・志摩', 'mie'], ['静岡 浜松', '静岡・浜松', 'shizuoka'], ['熱海 伊豆', '熱海・伊豆', 'shizuoka'], ['高山 下呂温泉', '高山・下呂温泉', 'gifu']],
+  '関西': [['大阪', '大阪', 'oosaka'], ['京都', '京都', 'kyoto'], ['神戸', '神戸', '280200'], ['奈良', '奈良', 'nara'], ['和歌山 白浜', '和歌山・白浜', 'wakayama'], ['淡路島', '淡路島', '281700']],
+  '中国地方': [['広島 宮島', '広島・宮島', 'hiroshima'], ['岡山 倉敷', '岡山・倉敷', 'okayama'], ['鳥取 米子', '鳥取・米子', 'tottori'], ['松江 出雲', '松江・出雲', 'shimane'], ['山口 萩', '山口・萩', 'yamaguchi']],
+  '四国': [['高松 小豆島', '高松・小豆島', 'kagawa'], ['松山 道後温泉', '松山・道後温泉', 'ehime'], ['高知', '高知', 'kochi'], ['徳島 鳴門', '徳島・鳴門', 'tokushima']],
+  '九州': [['福岡 博多', '福岡・博多', '400100'], ['長崎', '長崎', 'nagasaki'], ['熊本 阿蘇', '熊本・阿蘇', 'kumamoto'], ['別府 湯布院', '別府・湯布院', 'ooita'], ['宮崎', '宮崎', 'miyazaki'], ['鹿児島', '鹿児島', 'kagoshima']],
+  '沖縄': [['那覇', '那覇', '470200'], ['恩納村', '恩納村', '470800'], ['名護 本部', '名護・本部', '471400'], ['石垣島', '石垣島', '471700'], ['宮古島', '宮古島', '471700']]
+};
+// Use only the fixed destination list. No dates, guest details, free text or GPS in the URL.
+const jalanDestination = (region, area) => {
+  const root = 'https://www.jalan.net/';
+  const code = areaOptions[region]?.find(([value]) => value === area)?.[2]
+    || ({'北海道': 'hokkaido', '沖縄': 'okinawa'})[region];
+  if (!code) return root;
+  if (/^[0-9]{6}$/.test(code)) return root + code.slice(0, 2) + '0000/LRG_' + code + '/';
+  return root + 'ikisaki/map/' + code + '/';
 };
 const hydrateDestinationSelect = select => {
   select.innerHTML = '<option value="">行き先を選択してください</option>' + destinationOptions.map(([value, label]) => `<option value="${value}">${label}</option>`).join('');
@@ -1024,9 +1034,9 @@ const comparisonConfig = {
       },
       {
         provider: 'じゃらん',
-        title: '部屋設備と子連れ条件を確認',
+        title: 'じゃらんnetで宿を探す',
         url: stayLinks.jalan.href,
-        meta: '和室、貸切風呂、ベッドガードなど、設備説明の書き方を見比べます。',
+        meta: '公式サイトで宿泊日や人数を指定し、和室や貸切風呂などの設備を確認できます。',
         tags: ['設備', '和室', '貸切風呂']
       },
       {
@@ -1348,7 +1358,7 @@ const updateStayLinks = () => {
   const q = encodeURIComponent(query);
   const siteSearch = site => `https://www.google.com/search?q=${encodeURIComponent(query + ' site:' + site)}`;
   stayLinks.rakuten.href = siteSearch('travel.rakuten.co.jp');
-  stayLinks.jalan.href = siteSearch('jalan.net');
+  stayLinks.jalan.href = jalanDestination(stayDestination.value, stayArea.value);
   stayLinks.yahoo.href = `https://travel.yahoo.co.jp/search?p=${q}`;
   stayLinks.ikyu.href = `https://www.ikyu.com/search?kwd=${q}`;
   stayLinks.booking.href = buildBookingUrl();

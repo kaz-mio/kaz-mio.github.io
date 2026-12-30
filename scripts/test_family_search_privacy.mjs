@@ -92,10 +92,26 @@ test('Visitor location is rounded, markers stay precise and optional failures ar
   const places = calls.find(call => call.url.hostname === 'places.googleapis.com');
   assert.deepEqual(JSON.parse(places.options.body).locationBias.circle.center, {latitude: 34.57, longitude: 135.12});
   const stay = await invoke({method: 'POST', headers, body: JSON.stringify({type: 'stay', destination: '札幌'})});
-  assert.equal((await stay.json()).items.length, 1);
-  assert.ok(calls.some(call => call.url.hostname === 'jws.jalan.net'));
+  const stayResult = await stay.json();
+  assert.equal(stayResult.items.length, 1);
+  assert.doesNotMatch(JSON.stringify(stayResult), /じゃらん|jalan/i);
+  assert.ok(!calls.some(call => call.url.hostname.endsWith('.jalan.net')));
   for (const call of calls) {
     assert.equal(call.url.protocol, 'https:');
     assert.equal(call.options.redirect, 'manual');
+  }
+});
+
+test('An old Jalan binding cannot send searches or produce provider notices', async () => {
+  for (const key of ['12345678', 'not-a-jalan-key']) {
+    const before = calls.length;
+    const response = await worker.fetch(new Request(endpoint, {
+      method: 'POST', headers, body: JSON.stringify({type: 'stay', destination: '札幌'})
+    }), {JALAN_API_KEY: key});
+    assert.equal(response.status, 200);
+    const result = await response.json();
+    assert.ok(result.providers.some(p => p.name === '楽天トラベル'));
+    assert.doesNotMatch(JSON.stringify(result), /じゃらん|jalan/i);
+    assert.ok(calls.slice(before).every(call => !call.url.hostname.endsWith('.jalan.net')));
   }
 });

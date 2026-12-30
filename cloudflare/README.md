@@ -16,9 +16,12 @@ Set these in Cloudflare Workers before deploying:
 
 Optional provider secrets:
 
-- `JALAN_API_KEY`
 - `HOTPEPPER_API_KEY`
 - `GOOGLE_PLACES_API_KEY`
+
+## Jalan
+
+The stay page links to public Jalan destinations. The Worker does not use a Jalan key or request hotel data from Jalan. Keep this separate from the Hot Pepper integration. Review eligibility and terms before considering any future API integration.
 
 ## Deploy notes
 
