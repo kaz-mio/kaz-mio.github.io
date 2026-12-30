@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-7dd/EKk9r58psaUTtLF2FHazMtBAVfDuTLT2kbZoQAs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-l/UjUxiU9RLFrmDqg10Sd88aJsbCSzaWOdHg5ttBHRg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="google-site-verification" content="R4_LTr6ogVlBzVQraulLCxlMklt-SKLQ-wnvMtQuFdw">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -407,7 +407,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
         </div>
       </div>
       <p class="notice" id="taxPauseNotice" role="status">令和7～9年（2025～2027年）分の一般的な総合課税の参考試算に対応しています。その他の年・申告分離課税など未対応の条件では試算を表示しません。記録・メモ・CSV保存は対象年を問わず利用できます。<a href="https://www.keisan.nta.go.jp/" target="_blank" rel="noopener">国税庁の確定申告書等作成コーナー</a>で最終確認してください。</p>
-      <section class="quick-guide" aria-label="税額試算の前提確認"><p>試算対象：国内居住者で、給与（複数の勤務先分は合算）と総合課税に含める副業の黒字所得のみ。給与・給与源泉徴収額の年額は対象年の1年分をそろえて入力してください。売上は源泉徴収前・経費差引前、給与は課税対象の支払金額です。基礎控除以外の所得控除は入力額を使います。税額控除（住宅ローン控除等）、所得金額調整控除、特定支出控除、損益通算、繰越損失、予定納税、高額所得者の特例等は非対応。納付時の100円未満の端数処理前の参考値です。令和9年分は現行法令に基づく見込みです。</p><label class="check-line"><input type="checkbox" id="estimateScopeConfirmed" autocomplete="off"><strong>以上の試算条件に当てはまることを確認しました</strong></label><div class="field"><label class="label" for="estimateSalaryBasis">給与・給与源泉徴収税額の集計方法（試算用）</label><select id="estimateSalaryBasis"><option value="">選択してください</option><option value="annual">年額欄を使う（1年分）</option><option value="monthly">月別欄の合計を使う（1年分）</option></select><span class="field-help">給与と給与源泉徴収は同じ方法で集計します。年額を使う場合も月別の記録は消えません。月別を使う場合は対象年の全給与・全源泉徴収税額を記録してください。</span></div></section>
+      <section class="quick-guide" aria-label="税額試算の前提確認"><p>試算対象：国内居住者で、給与（複数の勤務先分は合算）と総合課税に含める副業の黒字所得のみ。給与・給与源泉徴収額の年額は対象年の1年分をそろえて入力してください。売上は源泉徴収前・経費差引前、給与は課税対象の支払金額です。基礎控除以外の所得控除は入力額を使います。税額控除（住宅ローン控除等）、所得金額調整控除、特定支出控除、損益通算、繰越損失、予定納税、高額所得者の特例等は非対応。納付時の端数処理前の参考値です。令和9年分は現行法令に基づく見込みです。</p><label class="check-line"><input type="checkbox" id="estimateScopeConfirmed" autocomplete="off"><strong>以上の試算条件に当てはまることを確認しました</strong></label><div class="field"><label class="label" for="estimateSalaryBasis">給与・給与源泉徴収税額の集計方法（試算用）</label><select id="estimateSalaryBasis"><option value="">選択してください</option><option value="annual">年額欄を使う（1年分）</option><option value="monthly">月別欄の合計を使う（1年分）</option></select><span class="field-help">給与と給与源泉徴収は同じ方法で集計します。年額を使う場合も月別の記録は消えません。月別を使う場合は対象年の全給与・全源泉徴収税額を記録してください。</span></div></section>
       <div class="tax-setting-grid" aria-label="申告準備用の入力">
         <div class="field">
           <label class="label" for="taxMethodInput">試算の扱い</label>
@@ -1063,7 +1063,7 @@ function buildText(data){
     `基礎控除以外の所得控除: ${formatYen(estimate.otherDeductions)}`,
     ...(estimate.available ? [`課税所得目安: ${formatYen(estimate.taxable)}`, `所得税等の参考額（納付端数処理前）: ${formatYen(estimate.nationalTax)}`, `復興特別所得税: ${formatYen(estimate.reconstruction)}`, ...(estimate.year === 2027 ? [`防衛特別所得税: ${formatYen(estimate.defense)}`, '令和9年分は現行法令による見込み。'] : []), ESTIMATE_SCOPE_MESSAGE] : [estimate.reason + ' https://www.keisan.nta.go.jp/']),
     `源泉徴収済み税額メモ（給与+副業報酬）: ${formatYen(estimate.withheld)}`,
-    ...(estimate.available ? [`源泉徴収後の参考差額（予定納税・納付端数処理前）: ${estimate.difference > 0 ? formatYen(estimate.difference) + ' 納付側' : estimate.difference < 0 ? formatYen(-estimate.difference) + ' 還付側' : '0円'}`] : []),
+    ...(estimate.available ? [`源泉徴収後の参考差額（予定納税・納付端数処理前）: ${estimate.difference > 0 ? formatYen(estimate.difference) + ' 納付側' : estimate.difference < 0 ? formatYen(-estimate.difference) + ' 還付側' : formatYen(0)}`] : []),
     '',
     '提出前チェック:',
     ...filingChecks.map(item => `${item.status === 'ok' ? 'OK' : item.status === 'todo' ? '未' : '確認'} ${item.title}: ${item.copy}`),
@@ -1178,7 +1178,7 @@ function updateResults(){
   salaryRevenueTotal.textContent = formatYen(estimate.salaryRevenue);
   taxableTotal.textContent = estimate.available ? formatYen(estimate.taxable) : '―';
   taxEstimateTotal.textContent = estimate.available ? formatYen(estimate.nationalTax) : '―';
-  taxDiffTotal.textContent = estimate.available ? (estimate.difference > 0 ? `${formatYen(estimate.difference)}納付側` : estimate.difference < 0 ? `${formatYen(-estimate.difference)}還付側` : '0円') : '―';
+  taxDiffTotal.textContent = estimate.available ? (estimate.difference > 0 ? `${formatYen(estimate.difference)}納付側` : estimate.difference < 0 ? `${formatYen(-estimate.difference)}還付側` : formatYen(0)) : '―';
   estimateStatus.textContent = estimate.reason;
   const prepRate = data.prepTotal ? Math.round(data.prepDone / data.prepTotal * 100) : 0;
   prepMeter.style.width = `${Math.min(100, prepRate)}%`;
