@@ -23,6 +23,7 @@ function check(api) {
     ['レンタカー 送迎', 'family_trip_meal_guide'], ['空港 移動', 'family_trip_meal_guide'],
     ['保育園 持ち物', 'school_prep_checklist'], ['名前付け 幼稚園', 'school_prep_name_guide'],
     ['通園服 身長', 'kids_size_check'], ['旅行 荷物', 'outing_checklist'],
+    ['ふたりの朝じたく', 'morning_outing_guide'], ['きょうだい お支度ボード', 'morning_outing_guide'],
     ['家作り 間取り', 'house_perspective_simulator'], ['家計 ふるさと', 'furusato_tax_limit_check'],
     ['子供服　靴', 'kids_size_check'], ['片づけ、おもちゃ', 'toy_storage_guide'],
     ['ＭＹＦＩＲＳＴ カメラ', 'myfirst_article'], ['Insta 20', 'myfirst_article']

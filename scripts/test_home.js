@@ -18,7 +18,8 @@ assert.ok(structuredData['@graph'].find(item=>item['@type']==='WebSite').sameAs.
 assert.equal((html.match(/<h1\b/g)||[]).length,1);
 assert.ok(!html.includes('hero-slideshow'));
 assert.ok(!html.includes('kaz-mio-encyclopedia'));
-const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+// Match the id attribute itself, not shared values such as data-product-id.
+const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
 assert.equal(new Set(ids).size,ids.length,'Duplicate IDs');
 let checked=0;
 for(const match of html.matchAll(/(?:href|src)="([^"]+)"/g)){

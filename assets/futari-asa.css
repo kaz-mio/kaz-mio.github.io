@@ -1,0 +1,64 @@
+/* Keep the paid PC board separate from the free on-page checklists. */
+.asa-note {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(226px,29%);
+  align-items:center;
+  gap:1rem clamp(24px,4vw,56px);
+  margin-block:1.6rem;
+  padding:clamp(24px,3vw,44px);
+  background:#fff5dd;
+  border:1px solid #e8d9b5;
+  border-radius:16px;
+  color:#344840;
+  text-align:left;
+  scroll-margin-top:6rem;
+}
+.asa-note.wrap {margin-block:0 clamp(44px,5vw,72px)}
+.asa-note.wrap:focus {outline:none}
+.asa-note.asa-feature {
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-areas:"copy board" "actions board";
+}
+.asa-feature .asa-copy {grid-area:copy;align-self:end}
+.asa-feature .asa-actions {grid-area:actions;align-self:start}
+.asa-note p {margin:0;font-size:clamp(.9rem,1.2vw,1rem);line-height:1.9}
+.asa-note .asa-label {
+  color:#8b472a;font-size:.78rem;font-weight:700;letter-spacing:.05em;
+}
+.asa-note h2 {
+  margin:.5rem 0 .8rem;color:#173f38;
+  font:700 clamp(1.3rem,2.15vw,2rem)/1.52 "Shippori Mincho","Yu Mincho",serif;
+  line-break:strict;text-wrap:balance;
+}
+.asa-note figure {grid-area:board;margin:0;min-width:0}
+.asa-note figure img {
+  display:block;width:100%;height:auto;border-radius:9px;
+  box-shadow:0 6px 16px #644e2414;
+}
+.asa-note figcaption,.asa-note .asa-actions p {
+  margin:0;font-size:.8rem;line-height:1.7;color:#535f53;
+}
+.asa-note figcaption {margin-top:.8rem;text-align:center}
+.asa-actions {display:flex;flex-wrap:wrap;gap:.65rem}
+.asa-note .asa-actions a {
+  flex:1 1 12rem;display:flex;align-items:center;justify-content:center;
+  min-height:48px;padding:.7rem .55rem;gap:.35rem;
+  border:1px solid #205547;border-radius:7px;
+  font:600 .92rem/1.6 "Noto Sans JP","Yu Gothic",Meiryo,sans-serif;
+  text-decoration:none;text-align:center;
+}
+.asa-note .asa-actions .asa-sample {color:#173f38;background:#fffefa}
+.asa-note .asa-actions .asa-shop {color:white;background:#205547}
+.asa-note .asa-actions a:is(:hover,:focus-visible) {
+  text-decoration:underline;text-underline-offset:.25em;
+}
+.asa-note .asa-actions a:focus-visible {outline:3px solid #9e4626;outline-offset:3px}
+@media (max-width:860px) {
+  .asa-note h2 {font-size:clamp(1.1rem,5.3vw,1.5rem)}
+  .asa-note,.asa-note.asa-feature {grid-template-columns:minmax(0,1fr)}
+  .asa-note.asa-feature {grid-template-areas:"copy" "board" "actions"}
+  .asa-note {padding:clamp(16px,4vw,28px)}
+  .asa-note figure {max-width:540px;justify-self:center}
+  .asa-note .asa-actions p {flex-basis:100%}
+}
+@media print { .asa-note {display:none} }

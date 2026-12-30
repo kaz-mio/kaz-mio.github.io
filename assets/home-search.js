@@ -8,7 +8,7 @@
     diaper_size_stock_guide: 'サイズアップ ストック',
     outing_checklist: '外出 お出かけ準備 忘れ物 旅行 荷物',
     baby_outing_items_guide: '外出 忘れ物',
-    morning_outing_guide: '外出 お出かけ 朝の支度',
+    morning_outing_guide: '外出 お出かけ 朝の支度 ふたりの朝じたく 朝支度 きょうだい 兄弟 姉妹 お支度ボード 支度表 はみがき 洗面所',
     family_stay_search: '旅行 子連れ旅行 ホテル 旅館 宿泊 外食',
     family_trip_meal_guide: '旅行 子連れ旅行 ホテル 外食 送迎 レンタカー 空港 移動',
     kosodate_onsen_bath_bed_guide: '旅行 子連れ旅行 ホテル 旅館',

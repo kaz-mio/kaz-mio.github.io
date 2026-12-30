@@ -146,6 +146,9 @@
         link.hash='stay-transport';link.textContent='子連れ旅行｜宿までの送迎とレンタカーの確認ポイント';
       }
       if(entry.href==='school_prep_checklist.html')link.hash='prep-start';
+      if(entry.href==='morning_outing_guide.html'&&terms.some(t=>/ふたり|朝じたく|きょうだい|兄弟|姉妹|支度ぼーど|支度表|はみがき|洗面所/.test(t))){
+        link.hash='futari-asa';link.textContent='ふたりの朝じたく｜きょうだいのお支度ボードと無料印刷見本';
+      }
       if(entry.href==='myfirst_article.html'&&terms.some(t=>/かめら|insta|ぷれぜんと/.test(t))){
         link.hash='insta20-gift';link.textContent='myFirstのキッズカメラ｜子どもへのプレゼント選び';
       }
