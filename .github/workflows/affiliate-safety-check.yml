@@ -26,3 +26,6 @@ jobs:
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
         run: python scripts/affiliate_safety_check.py
+
+      - name: Verify page CSP and script hashes
+        run: python scripts/test_csp.py
