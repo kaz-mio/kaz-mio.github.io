@@ -113,6 +113,14 @@ select:focus,input[type="number"]:focus,input[type="text"]:focus{border-color:va
 .btn.secondary{background:#fff;color:var(--navy);border:1px solid rgba(24,36,43,.12);box-shadow:var(--soft);}
 .btn.secondary:hover{background:#fff7ef;color:var(--coral-d);}
 .summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem;margin:1rem 0;}
+.fit-disclosure{font-size:.78rem;color:var(--ink2);margin-bottom:.7rem;}
+.fit-note{margin:1.3rem 0;padding:1rem 1.15rem;background:var(--warm);border-left:3px solid var(--leaf);}
+.fit-note strong{color:var(--ink);font-size:.95rem;}
+.result-panel .fit-note p{margin:.3rem 0;}
+.fit-note a{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:.88rem;color:var(--coral-d);text-decoration:underline;text-underline-offset:4px;}
+.fit-note small{font-size:.76rem;color:var(--ink2);}
+.fit-note img{width:1px;height:1px;}
+@media print{.fit-note,.fit-disclosure{display:none}}
 .summary-card{background:#fff;border:1px solid rgba(24,36,43,.08);border-radius:8px;padding:1rem;box-shadow:var(--soft);}
 .summary-card small{display:block;font-family:'Nunito',sans-serif;font-size:.58rem;font-weight:900;letter-spacing:.14em;color:var(--coral);text-transform:uppercase;margin-bottom:.35rem;}
 .summary-card strong{font-family:'Shippori Mincho',serif;font-size:1.45rem;line-height:1.25;}
@@ -177,6 +185,7 @@ select:focus,input[type="number"]:focus,input[type="text"]:focus{border-color:va
   <section class="hero">
     <div>
       <div class="eyebrow">Kids Size Finder</div>
+      <p class="fit-disclosure">PR｜このページにはアフィリエイト広告が含まれます。</p>
       <h1>身長から<em>子ども服サイズ</em>を計算。<br>靴・メーカー別の目安も確認。</h1>
       <p class="lead">子どもの身長と足長から、服と靴のサイズ目安、メーカーごとの見方、買い替えサインをまとめて整理します。あくまで家庭で使う目安として、商品ページの実寸や試着と合わせて確認してください。</p>
       <div class="quick-row" aria-label="主な使い方">
@@ -314,6 +323,12 @@ select:focus,input[type="number"]:focus,input[type="text"]:focus{border-color:va
         <div class="summary-card"><small>Next</small><strong id="nextSize">-</strong><p id="nextNote">少し先の候補です。</p></div>
         <div class="summary-card"><small>Shoes</small><strong id="shoeSize">-</strong><p id="shoeNote">足長と余裕から計算します。</p></div>
       </div>
+      <aside class="fit-note" id="clothes-fit" aria-label="子ども服の実寸の比べ方" data-affiliate-network="a8" data-affiliate-offer="bebe_online_store" data-affiliate-placement="kids_size_result">
+        <strong>今、ぴったりの一枚と比べてみる</strong>
+        <p>よく着る服を平らに置いて、脇の下から反対の脇の下までの幅を測ります。通販で迷ったら、商品ページの採寸方法を確かめて、身幅と着丈を比べてみてください。</p>
+        <small>PR｜子ども服を探す</small>
+        <a href="https://px.a8.net/svt/ejp?a8mat=4BJ327+F75F9E+5XK2+5YRHE" rel="nofollow">【BeBe オンラインストア】</a> <img border="0" width="1" height="1" src="https://www18.a8.net/0.gif?a8mat=4BJ327+F75F9E+5XK2+5YRHE" alt="">
+      </aside>
       <div class="section-label">Clothing Makers</div>
       <div class="brand-list" id="brandList"></div>
       <div class="section-label">Shoe Makers</div>

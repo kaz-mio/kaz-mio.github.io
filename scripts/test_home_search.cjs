@@ -20,6 +20,9 @@ function check(api) {
     ['ｵﾑﾂ　買置き', 'diaper_size_check'], ['買い置き ミルク', 'baby_stock_manager'],
     ['お出かけ 持ち物', 'outing_checklist'], ['外出 赤ちゃん', 'baby_outing_items_guide'],
     ['旅行 宿', 'family_stay_search'], ['旅行 北海道', 'kosodate_onsen_bath_bed_guide'],
+    ['レンタカー 送迎', 'family_trip_meal_guide'], ['空港 移動', 'family_trip_meal_guide'],
+    ['保育園 持ち物', 'school_prep_checklist'], ['名前付け 幼稚園', 'school_prep_name_guide'],
+    ['通園服 身長', 'kids_size_check'], ['旅行 荷物', 'outing_checklist'],
     ['家作り 間取り', 'house_perspective_simulator'], ['家計 ふるさと', 'furusato_tax_limit_check'],
     ['子供服　靴', 'kids_size_check'], ['片づけ、おもちゃ', 'toy_storage_guide'],
     ['ＭＹＦＩＲＳＴ カメラ', 'myfirst_article'], ['Insta 20', 'myfirst_article']

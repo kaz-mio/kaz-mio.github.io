@@ -95,7 +95,16 @@ h1 em{font-style:italic;color:var(--blue);}
 .chip{border:1px solid rgba(24,36,43,.12);border-radius:999px;background:#fff;color:var(--navy);font-size:.74rem;font-weight:900;padding:.46rem .74rem;cursor:pointer;transition:background .2s,border-color .2s,transform .2s,box-shadow .2s;}
 .chip:hover{transform:translateY(-2px);box-shadow:var(--soft);border-color:rgba(239,125,103,.34);}
 .chip.is-active{background:#fff1e9;border-color:rgba(239,125,103,.44);color:var(--coral-d);}
+#extraOptions .chip.is-active{background:var(--ll-ink);color:#fff;border-color:var(--ll-ink);}
 .app-shell{display:grid;grid-template-columns:minmax(0,.88fr) minmax(360px,1.12fr);gap:1.3rem;align-items:start;}
+#prep-start{scroll-margin-top:0;}
+#prep-start:focus{outline:2px solid var(--ll-ink);outline-offset:2px;}
+#resultPanel{scroll-margin-top:1rem;}
+@media(max-width:600px){
+  body.life-lightly .wrap .hero{gap:1rem;margin-bottom:1.25rem;}
+  body.life-lightly .wrap .hero > .hero-card:has(> img){grid-template-columns:84px 1fr;}
+  body.life-lightly .wrap .hero > .hero-card > img{height:90px;}
+}
 .panel,.result-panel,.tips{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(255,253,247,.98));border:1px solid rgba(24,36,43,.08);border-radius:8px;box-shadow:0 22px 60px rgba(24,52,71,.12);padding:1.45rem;position:relative;overflow:hidden;}
 .panel::before,.result-panel::before,.tips::before{content:'';position:absolute;inset:0 0 auto;height:5px;background:linear-gradient(90deg,var(--coral),var(--sun),var(--aqua));}
 .panel h2,.result-panel h2,.tips h2{font-family:'Shippori Mincho',serif;font-size:clamp(1.45rem,3vw,2.25rem);line-height:1.3;margin-bottom:.55rem;}
@@ -130,7 +139,8 @@ select:focus,input[type="text"]:focus{border-color:var(--aqua);box-shadow:0 0 0 
 .tools{display:grid;grid-template-columns:repeat(3,1fr);gap:.65rem;margin:1rem 0;}
 .output{width:100%;min-height:150px;border:1px solid rgba(24,36,43,.12);border-radius:8px;background:#fff;padding:1rem;color:var(--ink2);line-height:1.8;resize:vertical;}
 .notice{font-size:.72rem;color:var(--ink3);line-height:1.7;margin-top:.65rem;}
-.tool-link{display:inline-flex;margin-top:.8rem;color:var(--coral-d);font-weight:900;font-size:.82rem;border-bottom:1px solid rgba(239,125,103,.45);}
+.prep-next{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin-top:.8rem;}
+.tool-link{display:inline-flex;align-items:center;min-height:44px;color:var(--coral-d);font-weight:600;font-size:.85rem;text-decoration:underline;text-underline-offset:4px;}
 .printable-offer{margin:1.3rem 0;background:linear-gradient(135deg,#fff8e9,#eefbfb);border:1px solid rgba(24,36,43,.1);border-radius:8px;box-shadow:0 24px 64px rgba(24,52,71,.14);padding:1.2rem;position:relative;overflow:hidden;}
 .printable-offer::before{content:'';position:absolute;inset:0 0 auto;height:6px;background:linear-gradient(90deg,var(--coral),var(--sun),var(--aqua));}
 .printable-offer-grid{display:grid;grid-template-columns:minmax(230px,.7fr) minmax(0,1.3fr);gap:1.5rem;align-items:center;}
@@ -193,27 +203,22 @@ select:focus,input[type="text"]:focus{border-color:var(--aqua);box-shadow:0 0 0 
   <section class="hero">
     <div>
       <div class="eyebrow">School Prep Checklist</div>
-      <h1>入園・入学前の<br><em>準備もれ</em>を<br>減らす。</h1>
-      <p class="lead">保育園・幼稚園・小学校を選ぶだけで、準備するもの、名前つけするもの、前日確認をまとめて整理します。作ったリストはコピーでき、PNG画像として保存できます。</p>
-      <div class="quick-row" aria-label="主な使い方">
-        <span class="chip is-active">準備リスト</span>
-        <span class="chip is-active">名前つけ整理</span>
-        <span class="chip is-active">画像保存</span>
-      </div>
+      <h1>入園・入学準備<br>チェックリスト</h1>
+      <p class="lead">持ち物、名前つけ、前日の確認をひとつのリストに。コピーや画像保存もできます。</p>
     </div>
     <div class="hero-card">
       <img src="/assets/home-life-hero.webp" alt="子育てと暮らしのイメージ写真" width="1513" height="1039" decoding="async">
-      <div class="memo"><b>名前つけは、まとめて見えるとラク。</b><p>買うものと名前を書くものを分けておくと、夜にあわてる時間がぐっと減ります。</p><small class="ll-photo-credit">写真はイメージです。</small></div>
+      <div class="memo"><b>名前つけは、素材ごとに。</b><p>服、水筒、文房具に分けておくと、道具を持ち替える手間が減ります。</p><small class="ll-photo-credit">写真はイメージです。</small></div>
     </div>
   </section>
 
-  <section class="app-shell" aria-label="入園入学準備チェックリスト作成ツール">
+  <section class="app-shell" id="prep-start" tabindex="-1" aria-label="入園入学準備チェックリスト作成ツール">
     <div class="panel">
-      <h2>条件を選ぶ</h2>
-      <p>園や学校の種類、準備時期、食事まわりの条件でリストが変わります。園から配られた案内と照らし合わせて使ってください。</p>
+      <h2>入園・入学の条件を選ぶ</h2>
+      <p>条件に合わせて準備リストが変わります。園や学校の案内と照らし合わせてください。</p>
       <div class="field-grid">
         <div class="field">
-          <label class="label" for="stage">準備する場所</label>
+          <label class="label" for="stage">通う園・学校</label>
           <select id="stage">
             <option value="nursery">保育園</option>
             <option value="kindergarten" selected>幼稚園・こども園</option>
@@ -268,7 +273,10 @@ select:focus,input[type="text"]:focus{border-color:var(--aqua);box-shadow:0 0 0 
         <button class="btn" id="generateBtn" type="button">リストを更新</button>
         <button class="btn secondary" id="resetBtn" type="button">チェックをリセット</button>
       </div>
-      <a class="tool-link" href="school_prep_name_guide.html">名前つけを素材別に整理するガイドを見る</a>
+      <nav class="prep-next" aria-label="持ち物の準備に役立つツールと記事">
+        <a class="tool-link" href="school_prep_name_guide.html" data-route-intent="prep_to_names" data-placement="prep_conditions">素材別に名前のつけ方を選ぶ</a>
+        <a class="tool-link" href="kids_size_check.html" data-route-intent="prep_to_size" data-placement="prep_conditions">着替えと靴のサイズの目安を調べる</a>
+      </nav>
       <p class="notice">園や学校ごとに指定品やサイズが違います。配布資料を最優先にしつつ、抜け漏れ確認用として使ってください。</p>
     </div>
 

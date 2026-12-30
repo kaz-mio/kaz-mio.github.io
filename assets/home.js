@@ -81,6 +81,21 @@
   window.addEventListener('pageshow',scheduleHeader);
   updateHeader();
 
+  // The four routes share one spot. Keep the stock form mounted so its values survive.
+  const pathSwitch=document.querySelector('.path-switch');
+  if(pathSwitch){
+    const topics=pathSwitch.querySelectorAll('button[data-topic]');
+    const sectionsByTopic=document.querySelectorAll('#everyday [data-path]');
+    topics.forEach(button=>button.addEventListener('click',()=>{
+      const topic=button.dataset.topic;
+      if(button.getAttribute('aria-pressed')==='true')return;
+      topics.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+      sectionsByTopic.forEach(item=>{item.hidden=item.dataset.path!==topic;});
+      track('kazmio_home_topic',{topic});
+    }));
+    pathSwitch.hidden=false;
+  }
+
   // Keep real links in the page. Both the full lists and the dialog use this one index.
   document.querySelectorAll('[data-search]').forEach(input=>{
     const list=document.getElementById(input.dataset.search);
@@ -116,7 +131,7 @@
   });
 
   const scopes=Array.from(dialog.querySelectorAll('[data-scope]'));
-  const starts=['kids_size_check','outing_checklist','family_stay_search','furusato_tax_limit_check','diaper_size_check','toy_storage_guide','morning_outing_guide'];
+  const starts=['kids_size_check','outing_checklist','family_stay_search','furusato_tax_limit_check','diaper_size_check','toy_storage_guide','morning_outing_guide','school_prep_checklist'];
   const featured=entries.filter(e=>starts.includes(e.href.split('.')[0]));
   function renderSearch(){
     const terms=search.terms(query.value);
@@ -127,6 +142,10 @@
     matches.forEach(entry=>{
       const item=document.createElement('li'),link=entry.link.cloneNode(true);
       link.dataset.placement='home_search';
+      if(entry.href==='family_trip_meal_guide.html'&&terms.some(t=>/れんたかー|送迎|空港|移動/.test(t))){
+        link.hash='stay-transport';link.textContent='子連れ旅行｜宿までの送迎とレンタカーの確認ポイント';
+      }
+      if(entry.href==='school_prep_checklist.html')link.hash='prep-start';
       if(entry.href==='myfirst_article.html'&&terms.some(t=>/かめら|insta|ぷれぜんと/.test(t))){
         link.hash='insta20-gift';link.textContent='myFirstのキッズカメラ｜子どもへのプレゼント選び';
       }

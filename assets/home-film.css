@@ -25,7 +25,12 @@
 }
 .film-lead {font-size:clamp(14px,1.08vw,17px);letter-spacing:.055em;line-height:2.05;margin-top:22px;font-weight:500}
 .film-links,.film-cta,.film-read,.film-actions,.film-actions button,.film-caption,.film-dock,.film-skip {display:flex;align-items:center}
-.film-links {gap:34px;margin-top:36px}
+.film-links {flex-wrap:wrap;gap:34px;margin-top:32px}
+.film-shortcuts {flex:0 0 100%;display:flex;align-items:center;column-gap:19px;font-size:14px;font-weight:500;letter-spacing:.05em;color:#fff8e5;text-shadow:0 1px 6px #0c201b}
+.film-links:has(.film-shortcuts) {row-gap:14px}
+.film-shortcuts a {min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.film-shortcuts a::after {content:"";width:.37em;height:.37em;transform:rotate(45deg);border:solid #f3dfae;border-width:1.5px 1.5px 0 0}
+.film-shortcuts a:hover,.film-shortcuts a:focus-visible {text-decoration:underline;text-underline-offset:5px}
 .film-cta,.film-read {width:max-content;justify-content:center;min-height:50px;font-size:15px;font-weight:500;letter-spacing:.055em;text-shadow:none}
 .film-cta {background:#fcf9ef;color:#163c2e;border-radius:99px;gap:28px;padding:14px 26px 14px 30px;transition:background .25s}
 .film-cta:hover {background:#ffe8b3}
@@ -79,6 +84,9 @@
   .film-copy h1,.film-arrival-title {font-size:clamp(30px,min(9.85vw,6.4svh),50px);letter-spacing:.025em;line-height:1.5}
   .film-lead {font-size:clamp(12px,3.35vw,15px);line-height:1.95;margin-top:16px;letter-spacing:.015em}
   .film-links {gap:clamp(15px,6vw,30px);margin-top:25px}
+  .film-links:has(.film-shortcuts) {row-gap:7px}
+  .film-shortcuts {column-gap:clamp(12px,4vw,20px);font-size:clamp(12px,3.4vw,14px);letter-spacing:0}
+  .film-shortcuts a {gap:5px}
   .film-cta,.film-read {font-size:14px;letter-spacing:.02em}
   .film-cta {padding:12px 20px;gap:16px}
   .film-read {gap:7px}
@@ -98,6 +106,7 @@
   .home-film:not(.still) .film-actions {flex-wrap:wrap}
 }
 @media(max-width:374px) {
+  .film-shortcuts {column-gap:12px}
   .film-cta,.film-read {font-size:13px;white-space:nowrap}
   .film-links {gap:14px}
   .film-read {gap:5px}

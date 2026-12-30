@@ -28,14 +28,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/film/forest-poster.webp" fetchpriority="high">
-<link rel="stylesheet" href="assets/home.css?v=20261213-1">
-<link rel="stylesheet" href="assets/home-film.css?v=20261213-1">
+<link rel="stylesheet" href="assets/home.css?v=20261230-1">
+<link rel="stylesheet" href="assets/home-film.css?v=20261230-1">
 <script src="assets/vendor/gsap-3.13.0.min.js" defer></script>
 <script src="assets/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script type="module" src="assets/home-film.mjs?v=20261213-1"></script>
 <script src="assets/analytics.js" defer></script>
-<script src="assets/home-search.js?v=20261213-1" defer></script>
-<script src="assets/home.js?v=20261213-1" defer></script>
+<script src="assets/home-search.js?v=20261230-1" defer></script>
+<script src="assets/home.js?v=20261230-1" defer></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaz-mio.com/#website","url":"https://kaz-mio.com/","name":"KAZ & MIO | LIFE, LIGHTLY","description":"子育てと暮らしの無料ツールとメモ","inLanguage":"ja","publisher":{"@type":"Person","name":"MIO"},"sameAs":["https://x.com/kaaz361001","https://www.youtube.com/@aikara-studio"]},{"@type":"WebPage","@id":"https://kaz-mio.com/#webpage","url":"https://kaz-mio.com/","name":"子育てと暮らしの無料ツールとメモ","isPartOf":{"@id":"https://kaz-mio.com/#website"},"dateModified":"2026-12-16"}]}
 </script>
@@ -79,10 +79,15 @@
     <div class="film-copy film-copy-start">
       <p class="film-eyebrow">FROM HOKKAIDO</p>
       <h1 id="hero-title">子育ての毎日を、<br>少し軽やかに。</h1>
-      <p class="film-lead">服のサイズ、旅の支度、家計のこと。<br>北海道の夫婦がつくる無料ツールと育児メモ。</p>
+      <p class="film-lead">北海道の夫婦がつくる無料ツールと育児メモ。</p>
       <div class="film-links">
         <a class="film-cta" href="#everyday">無料ツールを使う<span class="icon i-arrow" aria-hidden="true"></span></a>
         <a class="film-read" href="#articles">記事を読む<span class="icon i-down" aria-hidden="true"></span></a>
+        <nav class="film-shortcuts" aria-label="すぐに使える無料ツール">
+          <a href="school_prep_checklist.html#prep-start" data-route-intent="home_school" data-placement="film_shortcut">入園準備</a>
+          <a href="kids_size_check.html" data-route-intent="home_size" data-placement="film_shortcut">服と靴のサイズ</a>
+          <a href="family_stay_search.html" data-route-intent="home_stay" data-placement="film_shortcut">子連れ旅行</a>
+        </nav>
       </div>
     </div>
     <div class="film-copy film-copy-end" aria-hidden="true" inert>
@@ -113,17 +118,38 @@
 </section>
 <section class="everyday wrap" id="everyday" aria-labelledby="everyday-title" tabindex="-1">
   <div class="everyday-copy">
-    <p class="kicker">TOOLS</p>
+    <p class="kicker">TOOLS &amp; STORIES</p>
     <h2 id="everyday-title">今日、何を確かめたい？</h2>
-    <div class="tool-entry">
+    <div class="path-switch" role="group" aria-label="やりたいことから選ぶ" hidden>
+      <button type="button" data-topic="quick" aria-pressed="true" aria-controls="quick-tools stock-form">すぐ使う</button>
+      <button type="button" data-topic="school" aria-pressed="false" aria-controls="school-tools school-read">入園準備</button>
+      <button type="button" data-topic="trip" aria-pressed="false" aria-controls="trip-tools trip-read">子連れ旅行</button>
+      <button type="button" data-topic="house" aria-pressed="false" aria-controls="house-tools house-read">家づくり</button>
+    </div>
+    <div class="tool-entry" id="quick-tools" data-path="quick">
       <a href="kids_size_check.html" data-route-intent="home_size" data-placement="hero"><span class="icon i-shirt" aria-hidden="true"></span><span>服と靴のサイズ<small>身長からサイズの目安を確認</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="outing_checklist.html" data-route-intent="home_outing" data-placement="hero"><span class="icon i-backpack" aria-hidden="true"></span><span>お出かけの持ち物<small>行き先に合わせてリストを作成</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="family_stay_search.html" data-route-intent="home_stay" data-placement="hero"><span class="icon i-bed-double" aria-hidden="true"></span><span>子連れの宿・食事<small>家族に合う条件で検索</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="furusato_tax_limit_check.html" data-route-intent="home_furusato" data-placement="hero"><span class="icon i-calculator" aria-hidden="true"></span><span>ふるさと納税<small>寄附の上限額を試算</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
     </div>
+    <ol class="path-steps" id="school-tools" data-path="school" hidden>
+      <li><a href="school_prep_checklist.html#prep-start" data-route-intent="home_school" data-placement="path_school">園のしおりから、必要なものを整理する</a></li>
+      <li><a href="kids_size_check.html" data-route-intent="home_size" data-placement="path_school">着替えと上履きのサイズを確かめる</a></li>
+      <li><a href="school_prep_name_guide.html#name-methods" data-route-intent="home_names" data-placement="path_school">布ものと小物で、名前のつけ方を分ける</a></li>
+    </ol>
+    <ol class="path-steps" id="trip-tools" data-path="trip" hidden>
+      <li><a href="family_trip_meal_guide.html" data-route-intent="home_trip_guide" data-placement="path_trip">子どもの食事と移動の条件を決める</a></li>
+      <li><a href="family_stay_search.html" data-route-intent="home_stay" data-placement="path_trip">家族に合う宿や食事処を探す</a></li>
+      <li><a href="outing_checklist.html" data-route-intent="home_outing" data-placement="path_trip">持っていくものをリストにする</a></li>
+    </ol>
+    <ol class="path-steps" id="house-tools" data-path="house" hidden>
+      <li><a href="house_total_budget_simulator.html" data-route-intent="home_budget" data-placement="path_house">土地と建物を合わせた総予算を出す</a></li>
+      <li><a href="land_candidate_compare.html" data-route-intent="home_land" data-placement="path_house">駐車と雪置き場で土地を比べる</a></li>
+      <li><a href="house_perspective_simulator.html" data-route-intent="home_layout" data-placement="path_house">敷地に合わせて間取りを試す</a></li>
+    </ol>
     <a class="text-link" href="#tools">すべての無料ツールを見る<span class="icon i-down" aria-hidden="true"></span></a>
   </div>
-  <form class="stock-note" id="stock-form" novalidate aria-labelledby="stock-title">
+  <form class="stock-note" id="stock-form" data-path="quick" novalidate aria-labelledby="stock-title">
 <img class="brass-clip" src="assets/home-brass-clip.png" width="120" height="120" alt="">
 <h2 id="stock-title">おむつ、あと何日分？</h2>
 <div class="stock-row"><label for="stock-count">残り枚数</label><input id="stock-count" name="stock" type="number" inputmode="numeric" min="0" max="9999" step="1" value="60" required aria-describedby="stock-error"><span>枚</span></div>
@@ -137,6 +163,24 @@
 </div>
 <noscript><p class="form-error">計算にはJavaScriptが必要です。<a href="diaper_size_stock_guide.html">おむつサイズと買い置きのメモを読む</a></p></noscript>
 </form>
+  <a class="path-feature" id="school-read" data-path="school" hidden href="kids_clothes_size_guide.html" data-route-intent="home_size_guide" data-placement="path_school">
+    <img src="assets/home-life-hero.webp" width="1513" height="1039" loading="lazy" alt="">
+    <span class="story-label">買い足す前に</span>
+    <strong>もう小さい？ 服と靴の買い替えサイン</strong>
+    <span class="story-action">選び方を読む<span class="icon i-arrow" aria-hidden="true"></span></span>
+  </a>
+  <a class="path-feature" id="trip-read" data-path="trip" hidden href="kosodate_onsen_bath_bed_guide.html" data-route-intent="home_onsen" data-placement="path_trip">
+    <img src="assets/home-car-seat.webp" width="800" height="800" loading="lazy" alt="">
+    <span class="story-label">北海道・登別の宿選び</span>
+    <strong>2歳連れの温泉、決め手はお風呂と寝床でした。</strong>
+    <span class="story-action">わが家の体験を読む<span class="icon i-arrow" aria-hidden="true"></span></span>
+  </a>
+  <a class="path-feature" id="house-read" data-path="house" hidden href="hokkaido_house_land_snow_storage_log.html" data-route-intent="home_house_story" data-placement="path_house">
+    <img src="assets/story-hokkaido-hero.png" loading="lazy" alt="">
+    <span class="story-label">北海道で家を建てる記録</span>
+    <strong>土地探しで見落としていた、冬の雪置き場。</strong>
+    <span class="story-action">わが家の体験を読む<span class="icon i-arrow" aria-hidden="true"></span></span>
+  </a>
 </section>
 <div class="catalog-wrap wrap">
 <details class="catalog" id="tools">
