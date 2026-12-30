@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-5MzjLdiJGf+j/f+hVfHbH/P++IW6137G4Xtg5ibdAc4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-7dd/EKk9r58psaUTtLF2FHazMtBAVfDuTLT2kbZoQAs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
 <meta name="referrer" content="strict-origin">
 <meta name="google-site-verification" content="R4_LTr6ogVlBzVQraulLCxlMklt-SKLQ-wnvMtQuFdw">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -407,7 +407,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
         </div>
       </div>
       <p class="notice" id="taxPauseNotice" role="status">令和7～9年（2025～2027年）分の一般的な総合課税の参考試算に対応しています。その他の年・申告分離課税など未対応の条件では試算を表示しません。記録・メモ・CSV保存は対象年を問わず利用できます。<a href="https://www.keisan.nta.go.jp/" target="_blank" rel="noopener">国税庁の確定申告書等作成コーナー</a>で最終確認してください。</p>
-      <section class="quick-guide" aria-label="税額試算の前提確認"><p>試算対象：国内居住者で、給与（複数の勤務先分は合算）と総合課税に含める副業の黒字所得のみ。売上は源泉徴収前・経費差引前、給与は課税対象の支払金額です。基礎控除以外の所得控除は入力額を使います。税額控除（住宅ローン控除等）、所得金額調整控除、特定支出控除、損益通算、繰越損失、予定納税、高額所得者の特例等は非対応。納付時の100円未満の端数処理前の参考値です。令和9年分は現行法令に基づく見込みです。</p><label class="check-line"><input type="checkbox" id="estimateScopeConfirmed" autocomplete="off"><strong>以上の試算条件に当てはまることを確認しました</strong></label></section>
+      <section class="quick-guide" aria-label="税額試算の前提確認"><p>試算対象：国内居住者で、給与（複数の勤務先分は合算）と総合課税に含める副業の黒字所得のみ。給与・給与源泉徴収額の年額は対象年の1年分をそろえて入力してください。売上は源泉徴収前・経費差引前、給与は課税対象の支払金額です。基礎控除以外の所得控除は入力額を使います。税額控除（住宅ローン控除等）、所得金額調整控除、特定支出控除、損益通算、繰越損失、予定納税、高額所得者の特例等は非対応。納付時の100円未満の端数処理前の参考値です。令和9年分は現行法令に基づく見込みです。</p><label class="check-line"><input type="checkbox" id="estimateScopeConfirmed" autocomplete="off"><strong>以上の試算条件に当てはまることを確認しました</strong></label><div class="field"><label class="label" for="estimateSalaryBasis">給与・給与源泉徴収税額の集計方法（試算用）</label><select id="estimateSalaryBasis"><option value="">選択してください</option><option value="annual">年額欄を使う（1年分）</option><option value="monthly">月別欄の合計を使う（1年分）</option></select><span class="field-help">給与と給与源泉徴収は同じ方法で集計します。年額を使う場合も月別の記録は消えません。月別を使う場合は対象年の全給与・全源泉徴収税額を記録してください。</span></div></section>
       <div class="tax-setting-grid" aria-label="申告準備用の入力">
         <div class="field">
           <label class="label" for="taxMethodInput">試算の扱い</label>
@@ -421,12 +421,12 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
         <div class="field">
           <label class="label" for="salaryRevenueInput">給与収入（年額）</label>
           <input id="salaryRevenueInput" type="number" min="0" step="1000" inputmode="numeric" value="0">
-          <span class="field-help">年末に源泉徴収票だけで入れる場合は「支払金額」を入れます。正確な年額は源泉徴収票で確認します。月別欄に給与を入れた場合は、試算では月別合計を優先します。</span>
+          <span class="field-help">年末に源泉徴収票だけで入れる場合は「支払金額」を入れます。正確な年額は源泉徴収票で確認します。試算では上で選んだ集計方法を使用します。</span>
         </div>
         <div class="field">
           <label class="label" for="salaryWithheldInput">給与の源泉徴収税額（年額）</label>
           <input id="salaryWithheldInput" type="number" min="0" step="1000" inputmode="numeric" value="0">
-          <span class="field-help">年末に源泉徴収票だけで入れる場合は「源泉徴収税額」を入れます。住民税や社会保険料ではなく、所得税側の金額です。月別欄に給与の源泉徴収税額を入れた場合は、試算では月別合計を優先します。</span>
+          <span class="field-help">年末に源泉徴収票だけで入れる場合は「源泉徴収税額」を入れます。住民税や社会保険料ではなく、所得税側の金額です。試算では給与収入と同じ集計方法を使用します。</span>
         </div>
         <div class="field">
           <label class="label" for="deductionInput">基礎控除以外の所得控除</label>
@@ -457,7 +457,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
         <div class="summary-card"><small>Revenue</small><strong id="revenueTotal">-</strong><p>副業の売上・入金</p></div>
         <div class="summary-card"><small>Expense</small><strong id="expenseTotal">-</strong><p>入力した経費</p></div>
         <div class="summary-card"><small>Income Memo</small><strong id="incomeTotal">-</strong><p>副業売上から経費を引いたメモ</p></div>
-        <div class="summary-card"><small>Salary</small><strong id="salaryRevenueTotal">-</strong><p>給与収入の年額メモ</p></div>
+        <div class="summary-card"><small>Salary</small><strong id="salaryRevenueTotal">-</strong><p>給与収入のメモ（集計方法を確認）</p></div>
         <div class="summary-card"><small>Taxable</small><strong id="taxableTotal">-</strong><p>所得税の課税所得目安</p></div>
         <div class="summary-card"><small>Income Tax</small><strong id="taxEstimateTotal">-</strong><p>所得税等の参考額（端数処理前）</p></div>
         <div class="summary-card"><small>Difference</small><strong id="taxDiffTotal">-</strong><p>源泉徴収後の差額目安</p></div>
@@ -616,6 +616,7 @@ let monthsCompact = true;
 
 const yearInput = document.getElementById('yearInput');
 const estimateScopeConfirmed = document.getElementById('estimateScopeConfirmed');
+const estimateSalaryBasis = document.getElementById('estimateSalaryBasis');
 const estimateStatus = document.getElementById('estimateStatus');
 const modeInput = document.getElementById('modeInput');
 const activityInput = document.getElementById('activityInput');
@@ -862,6 +863,7 @@ function taxEstimate(data){
   if(data.expense > data.revenue) return stop('経費が売上を超えるケースは試算対象外です。損益通算等を公式情報で確認してください。');
   if(![salaryRevenue,salaryWithheld,sideIncome,otherDeductions,withheld].every(Number.isSafeInteger) || salaryRevenue + sideIncome > 330000000) return stop('入力額が試算対象範囲外です。');
   if(!estimateScopeConfirmed.checked) return stop('試算の前提に当てはまる場合は、確認欄にチェックしてください。');
+  if(!['annual','monthly'].includes(estimateSalaryBasis.value)) return stop('給与・給与源泉徴収税額の集計方法を選択してください。');
   const salaryIncome = salaryIncomeForYear(year, salaryRevenue);
   const totalIncome = salaryIncome + sideIncome;
   const basic = basicDeduction(year, totalIncome);
@@ -887,8 +889,12 @@ function totals(){
   const monthlySalaryWithheld = months.reduce((sum, row) => sum + number(row.salaryWithheld), 0);
   const annualSalaryRevenue = number(salaryRevenueInput.value);
   const annualSalaryWithheld = number(salaryWithheldInput.value);
-  const salaryRevenue = monthlySalaryRevenue > 0 ? monthlySalaryRevenue : annualSalaryRevenue;
-  const salaryWithheld = monthlySalaryWithheld > 0 ? monthlySalaryWithheld : annualSalaryWithheld;
+  const basis = estimateSalaryBasis.value;
+  // When a basis is chosen both wage and wage-withholding use that one basis. Preserve both raw sets.
+  const salaryRevenueSource = basis === 'monthly' || basis === 'annual' ? basis : (monthlySalaryRevenue > 0 ? 'monthly' : 'annual');
+  const salaryWithheldSource = basis === 'monthly' || basis === 'annual' ? basis : (monthlySalaryWithheld > 0 ? 'monthly' : 'annual');
+  const salaryRevenue = salaryRevenueSource === 'monthly' ? monthlySalaryRevenue : annualSalaryRevenue;
+  const salaryWithheld = salaryWithheldSource === 'monthly' ? monthlySalaryWithheld : annualSalaryWithheld;
   const income = Math.max(0, revenue - expense);
   const activeMonths = months.filter(row => number(row.revenue) || number(row.expense) || number(row.withheld) || number(row.salaryRevenue) || number(row.salaryWithheld) || row.note.trim());
   const undoneMonths = activeMonths.filter(row => !row.done);
@@ -903,8 +909,8 @@ function totals(){
     income,
     salaryRevenue,
     salaryWithheld,
-    salaryRevenueSource: monthlySalaryRevenue > 0 ? 'monthly' : 'annual',
-    salaryWithheldSource: monthlySalaryWithheld > 0 ? 'monthly' : 'annual'
+    salaryRevenueSource,
+    salaryWithheldSource
   });
   return { revenue, expense, withheld, income, monthlySalaryRevenue, monthlySalaryWithheld, annualSalaryRevenue, annualSalaryWithheld, salaryRevenue, salaryWithheld, activeMonths, undoneMonths, docOptions, checkedCount, prepTotal, prepDone, estimate };
 }
@@ -1050,6 +1056,7 @@ function buildText(data){
     `売上-経費のメモ: ${formatYen(data.income)}`,
     data.withheld ? `副業報酬から源泉徴収された金額: ${formatYen(data.withheld)}` : '副業報酬から源泉徴収された金額: なし',
     `給与収入: ${formatYen(estimate.salaryRevenue)}（${estimate.salaryRevenueSource === 'monthly' ? '月別合計' : '年額欄'}）`,
+    `給与・給与源泉徴収の試算用集計方法: ${estimateSalaryBasis.value === 'monthly' ? '月別合計' : estimateSalaryBasis.value === 'annual' ? '年額欄' : '未選択（試算停止）'}`,
     ...(estimate.available ? [`給与所得目安: ${formatYen(estimate.salaryIncome)}`] : []),
     `給与の源泉徴収税額: ${formatYen(estimate.salaryWithheld)}（${estimate.salaryWithheldSource === 'monthly' ? '月別合計' : '年額欄'}）`,
     ...(estimate.available ? [`基礎控除: ${formatYen(estimate.basic)}`] : []),
@@ -1224,7 +1231,7 @@ function shareUrl(){
 function downloadCsv(){
   const data = totals();
   const estimate = data.estimate;
-  const header = ['year','activity','tax_method','month','salary_revenue_month','salary_withheld_month','side_revenue','expense','side_income','side_income_withheld','organized','note','salary_revenue_used','salary_withheld_used','salary_income','other_deductions','taxable_income','estimated_income_tax_reconstruction','estimated_difference','estimated_defense_tax','estimate_status','estimated_national_tax_total'];
+  const header = ['year','activity','tax_method','month','salary_revenue_month','salary_withheld_month','side_revenue','expense','side_income','side_income_withheld','organized','note','salary_revenue_used','salary_withheld_used','salary_income','other_deductions','taxable_income','estimated_income_tax_reconstruction','estimated_difference','estimated_defense_tax','estimate_status','estimated_national_tax_total','salary_estimate_basis'];
   const body = months.map(row => [
     yearInput.value || currentYear(),
     selectedText(activityInput),
@@ -1247,7 +1254,8 @@ function downloadCsv(){
     estimate.available ? estimate.difference : '',
     estimate.available && estimate.year === 2027 ? estimate.defense : '',
     estimate.reason,
-    estimate.available ? estimate.nationalTax : ''
+    estimate.available ? estimate.nationalTax : '',
+    estimateSalaryBasis.value
   ]);
   const csv = [header, ...body].map(cols => cols.map(value => `"${String(value ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
   const blob = new Blob(['\ufeff' + csv], {type:'text/csv;charset=utf-8'});
@@ -1373,8 +1381,9 @@ docList.addEventListener('change', event => {
 });
 
 [salaryRevenueInput, salaryWithheldInput, deductionInput, memoInput].forEach(input => input.addEventListener('input', updateResults));
-yearInput.addEventListener('input', () => { estimateScopeConfirmed.checked = false; updateResults(); });
+yearInput.addEventListener('input', () => { estimateScopeConfirmed.checked = false; estimateSalaryBasis.value = ''; updateResults(); });
 estimateScopeConfirmed.addEventListener('change', updateResults);
+estimateSalaryBasis.addEventListener('change', () => { estimateScopeConfirmed.checked = false; updateResults(); });
 activityInput.addEventListener('change', () => {
   syncTaxMethodToActivity();
   renderDocs();
@@ -1446,6 +1455,7 @@ function restoreSharedMemo(){
 yearInput.value = currentYear();
 autoSaveMemo.checked = false;
 estimateScopeConfirmed.checked = false;
+estimateSalaryBasis.value = '';
 viewingSharedMemo = restoreSharedMemo();
 if(viewingSharedMemo){
   storageStatus.textContent = 'リンクの内容を表示中です。保存するまで、このブラウザの記録は変わりません。';
