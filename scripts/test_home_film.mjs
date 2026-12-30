@@ -21,7 +21,8 @@ test('one hero, unique IDs, local media exists',()=>{
   assert.doesNotMatch(hero,/src="assets\/home-life-hero.webp"/);
   assert.equal((html.match(/<video\b/g)||[]).length,1);
   assert.equal((html.match(/data-chapter="/g)||[]).length,movieChapters.length);
-  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
+  // A repeated data-product-id is valid and is not a DOM id.
+  const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);assert.equal(ids.length,new Set(ids).size);
   for(const [,ref] of html.matchAll(/(?:href|src|data-src)="([^"]+)"/g)){
     if(/^(https?:|mailto:|data:)/.test(ref))continue;
     const [file,hash]=ref.split('?')[0].split('#');

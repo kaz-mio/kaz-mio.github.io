@@ -49,6 +49,24 @@
   // Local previews must not inflate the production site's audience or event data.
   hasTagId = hasTagId && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 
+  // Keep third-party measurement off pages handling private drafts and trip plans.
+  var privateTool = /\/(?:family_stay_search|side_income_tax_memo|childcare_budget_memo|outing_checklist)(?:\.html)?\/?$/.test(location.pathname);
+  hasTagId = hasTagId && !privateTool;
+
+  // Avoid sending sharing parameters, search text or fragments via page and link URLs.
+  function measurementUrl(value, referrer){
+    if(!value){ return ''; }
+    try{
+      var url = new URL(value, location.href);
+      if(url.protocol !== 'https:' && url.protocol !== 'http:'){ return ''; }
+      return url.origin + (referrer && url.origin !== location.origin ? '/' : url.pathname);
+    }catch(error){ return ''; }
+  }
+  var pageContext = {
+    page_location: measurementUrl(location.href),
+    page_referrer: measurementUrl(document.referrer, true)
+  };
+
   window.dataLayer = window.dataLayer || [];
   window.gtag = window.gtag || function(){ window.dataLayer.push(arguments); };
 
@@ -56,6 +74,9 @@
     var cleaned = {};
     Object.keys(params || {}).forEach(function(key){
       var value = params[key];
+      if(/(?:_url|_location|_referrer|_destination)$/.test(key)){
+        value = measurementUrl(value, key === 'page_referrer');
+      }
       if(value !== undefined && value !== null && value !== ''){
         cleaned[key] = value;
       }
@@ -64,10 +85,11 @@
   }
 
   window.kazMioTrack = function(eventName, params){
-    if(!eventName){ return; }
+    if(!eventName || privateTool){ return; }
     var payload = cleanParams(params);
     payload.page_title = document.title;
-    payload.page_location = location.href;
+    payload.page_location = pageContext.page_location;
+    payload.page_referrer = pageContext.page_referrer;
 
     if(hasTagId){
       window.gtag('event', eventName, payload);
@@ -114,8 +136,8 @@
     if(control.name){ params.action_name = control.name; }
     if(control.getAttribute && control.getAttribute('href')){ params.link_url = control.getAttribute('href'); }
 
-    Object.keys(control.dataset || {}).slice(0,4).forEach(function(key){
-      params['data_' + key] = cleanText(control.dataset[key]);
+    ['placement', 'campaign', 'routeIntent', 'commerceIntent'].forEach(function(key){
+      if(control.dataset && control.dataset[key]) params['data_' + key] = cleanText(control.dataset[key]);
     });
 
     return params;
@@ -229,6 +251,8 @@
     }, true);
   }
 
+  if(privateTool){ return; }
+
   if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', function(){
       setupToolTracking();
@@ -253,5 +277,5 @@
   document.head.appendChild(tag);
 
   window.gtag('js', new Date());
-  window.gtag('config', GOOGLE_TAG_ID);
+  window.gtag('config', GOOGLE_TAG_ID, pageContext);
 })();

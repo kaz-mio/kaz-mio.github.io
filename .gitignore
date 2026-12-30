@@ -1,0 +1,19 @@
+# Local settings and credentials stay outside published source.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+.netlify/
+node_modules/
+__pycache__/
+*.pyc
+*.key
+*.p12
+*.pfx
+*.pem
+*.bundle
+.DS_Store
+Thumbs.db

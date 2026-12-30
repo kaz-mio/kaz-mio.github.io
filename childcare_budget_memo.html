@@ -2,6 +2,26 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-mg1PQdAgP5/cjCTUSWzu1V5umaj/pv+KShnRlHBNBso=' 'sha256-MS5Neup9irA9eaho+q1rzAFNUiCTwY/KDms9iS4kwmA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
+<meta name="referrer" content="strict-origin">
+<script>
+// Strip shared fields before analytics and third-party scripts run.
+const takeSharedConditions = (() => {
+  const url = new URL(location.href);
+  let legacy = url.searchParams.get('s');
+  let conditions = new URLSearchParams(url.hash.slice(1)).get('conditions');
+  if(legacy !== null || conditions !== null){
+    url.searchParams.delete('s');
+    if(conditions !== null) url.hash = '';
+    try { history.replaceState(history.state, '', url); } catch {}
+  }
+  return () => {
+    const shared = {legacy, conditions};
+    legacy = conditions = null;
+    return shared;
+  };
+})();
+</script>
 <meta name="google-site-verification" content="R4_LTr6ogVlBzVQraulLCxlMklt-SKLQ-wnvMtQuFdw">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
@@ -48,7 +68,7 @@
       "@type": "FAQPage",
       "mainEntity": [
         {"@type":"Question","name":"本格的な家計簿として使えますか？","acceptedAnswer":{"@type":"Answer","text":"このページは、育児まわりの支出を短時間で見直すためのメモです。銀行連携やレシート管理はありません。"}},
-        {"@type":"Question","name":"入力した内容はどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"入力内容は使っているブラウザ内に保存されます。サーバーへ送信されません。"}}
+        {"@type":"Question","name":"入力した内容はどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"通常の入力はこのブラウザに保存されます。共有リンクで開いた内容は「このブラウザに保存」を押すまで保存されません。"}}
       ]
     }
   ]
@@ -164,7 +184,7 @@ select:focus,input:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(96,1
 </style>
 <link rel="stylesheet" href="/assets/site-experience.css?v=20260710">
 <script src="/assets/site-experience.js?v=20260710" defer></script>
-<script src="assets/analytics.js"></script>
+<script src="assets/analytics.js?v=20261230-privacy"></script>
 <link rel="stylesheet" href="/assets/life-lightly.css?v=20260912-1">
 <script src="/assets/site-dates.js?v=20260912-1" defer></script>
 </head>
@@ -199,7 +219,7 @@ select:focus,input:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(96,1
     <div class="tool-brief-grid">
       <article class="tool-brief-card"><small>01 / Input</small><strong>支出をざっくり入力</strong><span>おむつ、食事、服、おでかけなど、見たい項目だけ残せます。</span></article>
       <article class="tool-brief-card"><small>02 / Check</small><strong>増えたところを見る</strong><span>予算との差、カテゴリー別の比率、次に見直す候補を表示します。</span></article>
-      <article class="tool-brief-card"><small>03 / Keep</small><strong>メモとして残す</strong><span>テキストコピー、条件リンク、ブラウザ保存であとから見返せます。</span></article>
+      <article class="tool-brief-card"><small>03 / Keep</small><strong>メモとして残す</strong><span>記録はコピーとブラウザ保存で残せます。条件リンクでは項目の分類だけを共有できます。</span></article>
     </div>
   </section>
 
@@ -207,6 +227,7 @@ select:focus,input:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(96,1
     <div class="panel">
       <h2>今月の条件</h2>
       <p>金額はざっくりで大丈夫です。見直したい項目だけ残して、使わない行は削除できます。</p>
+      <p id="sharedNotice" class="notice" hidden>共有リンクの内容を表示しています。「このブラウザに保存」を押すまで、編集しても保存済みのメモは変わりません。</p>
       <div class="setting-grid">
         <div class="field">
           <label class="label" for="monthInput">対象月</label>
@@ -263,7 +284,8 @@ select:focus,input:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(96,1
         <button class="btn secondary" id="saveBtn" type="button">このブラウザに保存</button>
       </div>
       <textarea class="output" id="textOutput" readonly aria-label="コピー用の子育て家計メモ"></textarea>
-      <p class="notice" id="statusText">入力内容はこのブラウザ内に自動保存されます。</p>
+      <p class="notice">条件リンクには各行の分類だけを順番に含めます。対象月、年齢、金額、メモ名、項目名、備考は含みません。メモのコピーには入力内容が含まれます。</p>
+      <p class="notice" id="statusText" role="status">入力内容はこのブラウザ内に自動保存されます。</p>
     </div>
   </section>
 
@@ -292,6 +314,7 @@ select:focus,input:focus{border-color:var(--aqua);box-shadow:0 0 0 4px rgba(96,1
 const STORAGE_KEY = 'kazmio_childcare_budget_memo_v1';
 const yen = new Intl.NumberFormat('ja-JP');
 let stateReady = false;
+const sharedNotice = document.getElementById('sharedNotice');
 let rows = [];
 
 const presets = {
@@ -397,7 +420,9 @@ function makeRows(list){
 function setStatus(text){
   statusText.textContent = text;
   window.clearTimeout(setStatus.timer);
-  setStatus.timer = window.setTimeout(() => statusText.textContent = '入力内容はこのブラウザ内に自動保存されます。', 2600);
+  setStatus.timer = window.setTimeout(() => {
+    statusText.textContent = sharedNotice.hidden ? '入力内容はこのブラウザ内に自動保存されます。' : '共有リンクを開いたため、自動保存を停止しています。';
+  }, 2600);
 }
 
 function collectState(){
@@ -410,9 +435,17 @@ function collectState(){
   };
 }
 
-function saveState(){
-  if(!stateReady) return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch {}
+function saveState(manual = false){
+  if(!stateReady || (!sharedNotice.hidden && !manual)) return;
+  try {
+    if(!sharedNotice.hidden && localStorage.getItem(STORAGE_KEY) !== null &&
+       !window.confirm('このブラウザの家計メモを画面の内容で上書きし、自動保存を再開しますか？')) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+    sharedNotice.hidden = true;
+    if(manual) setStatus('このブラウザに保存しました。');
+  } catch {
+    setStatus('このブラウザに保存できませんでした。');
+  }
 }
 
 function applyState(state){
@@ -572,8 +605,8 @@ async function copyText(text, successText){
 }
 
 function shareUrl(){
-  const state = collectState();
-  return `${location.origin}${location.pathname}?s=${encodeURIComponent(JSON.stringify(state))}`;
+  const categories = rows.map(row => categoryOptions.includes(row.category) ? row.category : 'その他');
+  return `${location.origin}${location.pathname}#conditions=${encodeURIComponent(JSON.stringify({categories}))}`;
 }
 
 document.querySelectorAll('[data-preset]').forEach(button => {
@@ -617,7 +650,9 @@ document.getElementById('addRowBtn').addEventListener('click', () => {
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
-  try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  if(sharedNotice.hidden){
+    try { localStorage.removeItem(STORAGE_KEY); } catch {}
+  }
   monthInput.value = currentMonth();
   memoInput.value = '今月の子育て家計メモ';
   applyPreset('baby');
@@ -626,16 +661,25 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 
 document.getElementById('copyBtn').addEventListener('click', () => copyText(textOutput.value, 'メモをコピーしました。'));
 document.getElementById('shareBtn').addEventListener('click', () => copyText(shareUrl(), '条件リンクをコピーしました。'));
-document.getElementById('saveBtn').addEventListener('click', () => {
-  saveState();
-  setStatus('このブラウザに保存しました。');
-});
+document.getElementById('saveBtn').addEventListener('click', () => saveState(true));
+
+function restoreSharedBudget(){
+  const {legacy, conditions} = takeSharedConditions();
+  try {
+    if(conditions !== null){
+      const {categories} = JSON.parse(conditions);
+      if(!Array.isArray(categories) || !categories.every(value => categoryOptions.includes(value))) return false;
+      return applyState({r: categories.map(category => [category, category, 0, 0, ''])});
+    }
+    return legacy !== null && applyState(JSON.parse(legacy));
+  } catch { return false; }
+}
 
 monthInput.value = currentMonth();
-let restored = false;
-const params = new URLSearchParams(location.search);
-if(params.get('s')){
-  try { restored = applyState(JSON.parse(params.get('s'))); } catch {}
+let restored = restoreSharedBudget();
+if(restored){
+  sharedNotice.hidden = false;
+  statusText.textContent = '共有リンクを開いたため、自動保存を停止しています。';
 }
 if(!restored){
   try {
@@ -644,8 +688,8 @@ if(!restored){
   } catch {}
 }
 if(!restored) applyPreset('baby', false);
+else render();
 stateReady = true;
-render();
 </script>
 </body>
 </html>

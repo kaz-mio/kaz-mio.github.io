@@ -9,7 +9,9 @@ const SOURCE_DOCS = {
   googlePlaces: 'https://developers.google.com/maps/documentation/places/web-service/text-search'
 };
 
-const FUNCTION_VERSION = '2026-06-27-location-map-cache';
+const FUNCTION_VERSION = '2026-12-30-search-privacy';
+const SEARCH_TRANSPORT = 'json-post-v1';
+const MAX_SEARCH_BYTES = 16 * 1024;
 const JALAN_KEY_MESSAGE = 'じゃらんWebサービス専用の半角数字16桁以下のAPIキーが必要です。リクルートWebサービス/ホットペッパーのキーでは利用できません。';
 
 const GEO_POINTS = [
@@ -119,11 +121,18 @@ const JALAN_AREA_RULES = [
   {tokens: ['沖縄', '恩納', '名護', '石垣', '宮古'], params: {pref: '470000'}}
 ];
 
+const privacyHeaders = {
+  'Cache-Control': 'private, no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'X-Search-Transport': SEARCH_TRANSPORT,
+  'Access-Control-Expose-Headers': 'X-Search-Transport'
+};
+
 const json = (statusCode, body, origin) => ({
   statusCode,
   headers: {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'public, max-age=300, stale-while-revalidate=600',
+    ...privacyHeaders,
     ...corsHeaders(origin)
   },
   body: JSON.stringify(body)
@@ -133,37 +142,83 @@ const corsHeaders = origin => {
   const extra = (process.env.FAMILY_API_ALLOWED_ORIGINS || '').split(',').map(v => v.trim()).filter(Boolean);
   const allowed = new Set([
     'https://kaz-mio.com',
+    'https://bespoke-twilight-56d54d.netlify.app',
     'https://regal-platypus-193128.netlify.app',
     'http://localhost:8888',
     'http://localhost:3000',
     ...extra
   ]);
-  if (!origin) return {'Access-Control-Allow-Origin': '*', 'Vary': 'Origin'};
-  try {
-    const {hostname} = new URL(origin);
-    if (allowed.has(origin) || hostname.endsWith('.netlify.app')) {
-      return {'Access-Control-Allow-Origin': origin, 'Vary': 'Origin'};
-    }
-  } catch {}
-  return {'Access-Control-Allow-Origin': 'https://kaz-mio.com', 'Vary': 'Origin'};
+  return allowed.has(origin)
+    ? {'Access-Control-Allow-Origin': origin, 'Vary': 'Origin'}
+    : {'Vary': 'Origin'};
 };
+
+// Cloudflare supplies a stream. Netlify supplies a string, sometimes base64 encoded.
+async function readSearchBody(event) {
+  if (event.body?.getReader) {
+    const reader = event.body.getReader();
+    const decoder = new TextDecoder();
+    let size = 0;
+    let body = '';
+    try {
+      while (true) {
+        const {value, done} = await reader.read();
+        if (done) return body + decoder.decode();
+        size += value.byteLength;
+        if (size > MAX_SEARCH_BYTES) {
+          await reader.cancel();
+          return null;
+        }
+        body += decoder.decode(value, {stream: true});
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+  const raw = event.body || '';
+  const encoding = event.isBase64Encoded ? 'base64' : 'utf8';
+  if (Buffer.byteLength(raw, encoding) > MAX_SEARCH_BYTES) return null;
+  return event.isBase64Encoded ? Buffer.from(raw, encoding).toString('utf8') : raw;
+}
 
 exports.handler = async event => {
   const origin = event.headers?.origin || event.headers?.Origin || '';
-  if (event.httpMethod === 'OPTIONS') {
+  const method = event.httpMethod || 'GET';
+  if (method === 'OPTIONS') {
     return {
       statusCode: 204,
       headers: {
+        ...privacyHeaders,
         ...corsHeaders(origin),
-        'Access-Control-Allow-Methods': 'GET, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Accept'
       },
       body: ''
     };
   }
 
+  let params = event.queryStringParameters || {};
+  if (method === 'POST') {
+    const contentType = event.headers?.['content-type'] || event.headers?.['Content-Type'] || '';
+    if (contentType.split(';')[0].trim().toLowerCase() !== 'application/json') {
+      return json(415, {ok: false, message: 'Expected JSON.'}, origin);
+    }
+    try {
+      const raw = await readSearchBody(event);
+      if (raw === null) return json(413, {ok: false, message: 'Search request too large.'}, origin);
+      params = JSON.parse(raw);
+    } catch {
+      return json(400, {ok: false, message: 'Invalid JSON.'}, origin);
+    }
+    if (!['food', 'stay'].includes(params?.type) ||
+        Object.values(params).some(value => !['string', 'number'].includes(typeof value))) {
+      return json(400, {ok: false, message: 'Invalid search parameters.'}, origin);
+    }
+  } else if (method !== 'GET') {
+    return json(405, {ok: false, message: 'Method not allowed.'}, origin);
+  }
+
   try {
-    const params = event.queryStringParameters || {};
     const type = params.type === 'food' ? 'food' : 'stay';
     const q = cleanText(params.q, 140);
     const destination = cleanText(params.destination, 80);
@@ -182,17 +237,14 @@ exports.handler = async event => {
       type,
       generatedAt: new Date().toISOString(),
       functionVersion: FUNCTION_VERSION,
+      searchTransport: method === 'POST' ? SEARCH_TRANSPORT : 'get',
       configured: providers.some(provider => provider.configured),
       providers,
       items,
       sourceDocs: SOURCE_DOCS
     }, origin);
-  } catch (error) {
-    return json(500, {
-      ok: false,
-      message: 'family-trip-search failed',
-      detail: process.env.NODE_ENV === 'development' ? String(error?.stack || error) : undefined
-    }, origin);
+  } catch {
+    return json(500, {ok: false, message: 'family-trip-search failed'}, origin);
   }
 };
 
@@ -261,7 +313,7 @@ async function searchRakuten(context) {
         return providerNotice('楽天トラベル', true, `楽天から${keywordCount}件取得しましたが、表示用データに変換できませんでした。`);
       }
       if (!keywordItems.items.length) {
-        return providerNotice('楽天トラベル', true, `楽天検索は0件でした。検索語: ${rakutenKeyword(context)}`);
+        return providerNotice('楽天トラベル', true, '楽天検索は0件でした。');
       }
       items = keywordItems.items;
     }
@@ -351,7 +403,7 @@ async function searchJalan(context) {
   if (hasAny(context.conditions, ['貸切風呂', '家族風呂'])) params.set('prv_bath', '1');
 
   try {
-    const xml = await fetchText(`http://jws.jalan.net/APILite/HotelSearch/V1/?${params.toString()}`);
+    const xml = await fetchText(`https://jws.jalan.net/APILite/HotelSearch/V1/?${params.toString()}`);
     const items = parseJalanHotels(xml).map(item => scoreItem(item, context, 'じゃらん'));
     return {name: 'じゃらん', configured: true, items, source: SOURCE_DOCS.jalan};
   } catch (error) {
@@ -406,7 +458,7 @@ async function searchHotpepper(context) {
 }
 
 function hotpepperRequest(params) {
-  return fetchJson(`http://webservice.recruit.co.jp/hotpepper/gourmet/v1/?${params.toString()}`);
+  return fetchJson(`https://webservice.recruit.co.jp/hotpepper/gourmet/v1/?${params.toString()}`);
 }
 
 async function searchGooglePlaces(context) {
@@ -622,7 +674,8 @@ function requestedGeo(context) {
   const lat = normalizeCoordinate(context.params.lat, 'lat');
   const lng = normalizeCoordinate(context.params.lng, 'lng');
   if (lat === null || lng === null) return null;
-  return {lat, lng};
+  // Only round the visitor's location. Preserve hotel and restaurant map markers.
+  return {lat: Number(lat.toFixed(2)), lng: Number(lng.toFixed(2))};
 }
 
 function findJalanArea(context) {
@@ -765,7 +818,7 @@ function clampNumber(value, fallback, min, max) {
 async function fetchJson(url, options = {}) {
   const res = await fetchWithTimeout(url, options);
   const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 160)}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return JSON.parse(text);
 }
 
@@ -788,7 +841,7 @@ function fetchTextWithHttps(url, options = {}) {
       });
       res.on('end', () => {
         if (res.statusCode < 200 || res.statusCode >= 300) {
-          reject(new Error(`HTTP ${res.statusCode}: ${text.slice(0, 160)}`));
+          reject(new Error(`HTTP ${res.statusCode}`));
           return;
         }
         resolve(text);
@@ -804,7 +857,7 @@ function fetchTextWithHttps(url, options = {}) {
 async function fetchText(url) {
   const res = await fetchWithTimeout(url);
   const text = await res.text();
-  if (!res.ok) throw new Error(`HTTP ${res.status}: ${text.slice(0, 160)}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return text;
 }
 
@@ -815,6 +868,8 @@ async function fetchWithTimeout(url, options = {}) {
   try {
     return await fetch(url, {
       method: options.method || 'GET',
+      // Do not forward API keys on redirects. Both callers reject non-2xx results.
+      redirect: 'manual',
       signal: controller.signal,
       referrer: options.referrer,
       body: options.body,
@@ -838,10 +893,10 @@ function findPart(parts, key) {
 function rakutenApiError(data) {
   if (!data || typeof data !== 'object') return '楽天APIの応答を読み取れませんでした。';
   if (data.error || data.error_description) {
-    return compact([data.error, data.error_description]).join(': ');
+    return '楽天トラベルの検索結果を取得できませんでした。';
   }
   if (data.statusCode && data.message) {
-    return `HTTP ${data.statusCode}: ${data.message}`;
+    return '楽天トラベルの検索結果を取得できませんでした。';
   }
   return '';
 }
@@ -887,11 +942,11 @@ function providerNotice(name, configured, message) {
 }
 
 function safeError(error) {
-  return String(error?.message || error || 'request failed').slice(0, 180);
+  // Upstream error strings can include keys, coordinates, and the full query URL.
+  return error?.name === 'AbortError' ? '検索がタイムアウトしました。' : '検索結果を取得できませんでした。';
 }
 
 function jalanError(error) {
-  const message = safeError(error);
-  if (message.includes('不正なアカウント')) return JALAN_KEY_MESSAGE;
-  return message;
+  if (String(error?.message || '').includes('不正なアカウント')) return JALAN_KEY_MESSAGE;
+  return safeError(error);
 }

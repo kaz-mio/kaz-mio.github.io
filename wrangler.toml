@@ -5,6 +5,9 @@ compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 preview_urls = false
 
+[observability]
+enabled = false
+
 [vars]
 FAMILY_API_ALLOWED_ORIGINS = "https://kaz-mio.com"
 RAKUTEN_REFERER = "https://bespoke-twilight-56d54d.netlify.app"

@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-5MzjLdiJGf+j/f+hVfHbH/P++IW6137G4Xtg5ibdAc4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self'; frame-src 'none'">
+<meta name="referrer" content="strict-origin">
 <meta name="google-site-verification" content="R4_LTr6ogVlBzVQraulLCxlMklt-SKLQ-wnvMtQuFdw">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
@@ -51,7 +53,7 @@
         {"@type":"Question","name":"会社員の副業は20万円以下なら何もしなくていいですか？","acceptedAnswer":{"@type":"Answer","text":"所得税では、年末調整済みの給与所得者で給与以外の所得が20万円を超えるかが確認点になる場合があります。ただし、住民税や医療費控除など別の条件もあるため、最終判断は公式情報で確認してください。"}},
         {"@type":"Question","name":"住民税の確認もできますか？","acceptedAnswer":{"@type":"Answer","text":"このページでは住民税そのものの税額計算はしません。所得税の確定申告をしない場合でも住民税の申告が必要になることがあるため、住んでいる自治体の案内を確認するためのメモとして使えます。"}},
         {"@type":"Question","name":"源泉徴収された副業報酬はどこに入れますか？","acceptedAnswer":{"@type":"Answer","text":"副業報酬から取引先が差し引いた所得税は、月別の「副業報酬から源泉徴収された金額」に入れます。給与の源泉徴収税額とは分けて残します。"}},
-        {"@type":"Question","name":"入力した内容はどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"入力内容は使っているブラウザ内に保存されます。サーバーには送信されません。"}}
+        {"@type":"Question","name":"入力した内容はどこに保存されますか？","acceptedAnswer":{"@type":"Answer","text":"自動保存はページを開くたびにオフです。自動保存をオンにするか「このブラウザに保存」を押すと、同じブラウザで次回も入力内容を確認できます。「このメモの全データを削除」で保存分と画面の入力を消せます。"}}
       ]
     }
   ]
@@ -134,6 +136,11 @@ select:hover,input:hover{border-color:rgba(31,95,122,.34)}
 select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,200,162,.18);outline:0}
 .quick-guide{background:#fffdf8;border:1px solid rgba(24,36,43,.08);border-radius:8px;padding:1rem;box-shadow:var(--soft);margin:0 0 1rem}
 .quick-guide-head{display:flex;justify-content:space-between;gap:1rem;margin-bottom:.9rem}
+.memo-storage .check-line{align-items:center;font-size:.87rem;color:var(--navy);cursor:pointer}
+.memo-storage input[type="checkbox"]{margin:0;width:1.1rem;height:1.1rem;flex:none}
+.memo-storage p{margin:.5rem 0 0;font-size:.78rem;line-height:1.7}
+.memo-storage .btn.secondary{font-size:.8rem;margin-top:.6rem;color:var(--coral-d);padding:.57rem .88rem}
+.memo-storage #storageStatus:empty{display:none}
 .quick-guide-head h3{font-family:'Shippori Mincho',serif;font-size:1.12rem;color:var(--navy);line-height:1.4}
 .quick-guide-head p{color:var(--ink2);font-size:.78rem;line-height:1.7;max-width:28rem}
 .guide-steps{display:grid;gap:.75rem}
@@ -213,7 +220,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
 </style>
 <link rel="stylesheet" href="/assets/site-experience.css?v=20260710">
 <script src="/assets/site-experience.js?v=20260710" defer></script>
-<script src="assets/analytics.js"></script>
+<script src="assets/analytics.js?v=20261230-privacy" defer></script>
 <link rel="stylesheet" href="/assets/life-lightly.css?v=20260912-1">
 <script src="/assets/site-dates.js?v=20260912-1" defer></script>
 </head>
@@ -236,7 +243,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
       </div>
     </div>
     <div class="hero-card">
-      <div class="memo"><b>毎月の記録と、税額の参考試算。</b><p>入力内容はブラウザ内に保存されます。最終的な申告額や申告要否は、公式情報や専門家に確認してください。</p></div>
+      <div class="memo"><b>毎月の記録と、税額の参考試算。</b><p>保存は任意です。最終的な申告額や申告要否は、公式情報や専門家に確認してください。</p></div>
     </div>
   </section>
 
@@ -248,7 +255,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
     <div class="tool-brief-grid">
       <article class="tool-brief-card"><small>01 / Monthly</small><strong>月ごとに残す</strong><span>給与明細、副業の入金、経費、源泉徴収された金額を月別にメモできます。</span></article>
       <article class="tool-brief-card"><small>02 / Documents</small><strong>書類の抜けを減らす</strong><span>源泉徴収票、控除証明書、領収書など、集めるものを確認できます。</span></article>
-      <article class="tool-brief-card"><small>03 / Keep</small><strong>あとで見返す</strong><span>テキストコピー、CSV、条件リンク、ブラウザ保存で残せます。</span></article>
+      <article class="tool-brief-card"><small>03 / Keep</small><strong>あとで見返す</strong><span>記録はコピー、CSV、ブラウザ保存で残せます。条件リンクには金額やメモを含めません。</span></article>
     </div>
   </section>
 
@@ -292,7 +299,7 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
       <article class="learn-card"><small>できること</small><h3>月別の材料を残す</h3><p>売上、経費、給与収入、源泉徴収税額、書類の置き場所を、あとから見返せる形にします。</p></article>
       <article class="learn-card"><small>できないこと</small><h3>申告要否を確定しない</h3><p>所得税、住民税、所得区分、経費性、申告方法の最終判断は、このページだけでは確定できません。</p></article>
       <article class="learn-card"><small>確認先</small><h3>公式作成コーナーへ戻る</h3><p>国税庁の確定申告書等作成コーナー、自治体の住民税案内、必要に応じて税務相談で確認します。</p></article>
-      <article class="learn-card"><small>保存</small><h3>ブラウザ内メモとして使う</h3><p>入力内容はこのブラウザ内に保存されます。提出用データではなく、申告前の下書きとして扱います。</p></article>
+      <article class="learn-card"><small>保存</small><h3>ブラウザ内メモとして使う</h3><p>申告前の下書きは「このブラウザに保存」で残せます。自動保存はページを開くたびにオフです。</p></article>
     </div>
   </section>
 
@@ -322,6 +329,12 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
     <div class="panel">
       <h2>今年の準備</h2>
       <p>細かい判断はここで決めず、あとから確認できる材料だけを毎月残します。</p>
+      <section class="quick-guide memo-storage" aria-label="このブラウザでの保存設定">
+        <label class="check-line"><input type="checkbox" id="autoSaveMemo" autocomplete="off" aria-describedby="storageHelp"><strong>このページを開いている間、自動保存する</strong></label>
+        <p id="storageHelp">共有端末では保存せずにご利用ください。同じブラウザでは次に開く人にも保存内容が表示されます。自動保存をオフにしても保存済みの記録は残ります。</p>
+        <button class="btn secondary" type="button" id="deleteMemoData">このメモの全データを削除</button>
+        <p id="storageStatus" role="status"></p>
+      </section>
       <section class="quick-guide" aria-label="最初に選ぶ3つの質問">
         <div class="quick-guide-head">
           <h3>最初に3つだけ選ぶ。</h3>
@@ -465,7 +478,8 @@ select:focus,input:focus{border-color:var(--mint);box-shadow:0 0 0 4px rgba(131,
         <button class="btn secondary" id="saveBtn" type="button">このブラウザに保存</button>
       </div>
       <textarea class="output" id="textOutput" readonly aria-label="コピー用の副業の確定申告準備メモ"></textarea>
-      <p class="notice" id="statusText">入力内容はこのブラウザ内に自動保存されます。税額は一般的な条件での参考試算です。</p>
+      <p class="notice">条件リンクで共有するのは対象年、働き方、仕事の種類、試算の扱いだけです。金額・メモ・書類チェックは含みません。</p>
+      <p class="notice" id="statusText" role="status">自動保存はオフです。税額は一般的な条件での参考試算です。</p>
       <div class="section-label" id="official-info">Official Info</div>
       <div class="official-links">
         <a href="https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/2260.htm" target="_blank" rel="noopener">国税庁: 所得税の税率</a>
@@ -617,6 +631,9 @@ const taskList = document.getElementById('taskList');
 const filingChecklist = document.getElementById('filingChecklist');
 const textOutput = document.getElementById('textOutput');
 const statusText = document.getElementById('statusText');
+const autoSaveMemo = document.getElementById('autoSaveMemo');
+const storageStatus = document.getElementById('storageStatus');
+let viewingSharedMemo = false;
 const guideResult = document.getElementById('guideResult');
 
 function escapeHtml(value){
@@ -662,7 +679,9 @@ function makeMonths(list){
 function setStatus(text){
   statusText.textContent = text;
   window.clearTimeout(setStatus.timer);
-  setStatus.timer = window.setTimeout(() => statusText.textContent = '入力内容はこのブラウザ内に自動保存されます。税額は一般的な条件での参考試算です。', 3000);
+  setStatus.timer = window.setTimeout(() => {
+    statusText.textContent = (autoSaveMemo.checked ? 'このブラウザに自動保存しています。' : '自動保存はオフです。') + '税額は一般的な条件での参考試算です。';
+  }, 3000);
 }
 
 function collectState(){
@@ -684,7 +703,23 @@ function collectState(){
 
 function saveState(){
   if(!stateReady) return;
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState())); } catch {}
+  try {
+    if(viewingSharedMemo && localStorage.getItem(STORAGE_KEY) !== null &&
+       !window.confirm('このブラウザに保存済みのメモがあります。現在の画面の内容で上書きしますか？')){
+      autoSaveMemo.checked = false;
+      storageStatus.textContent = '保存を中止しました。保存済みのメモはそのままです。';
+      setStatus(storageStatus.textContent);
+      return false;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(collectState()));
+    viewingSharedMemo = false;
+    return true;
+  } catch {
+    autoSaveMemo.checked = false;
+    storageStatus.textContent = '保存できませんでした。自動保存はオフです。必要な記録はCSVで保存してください。';
+    setStatus(storageStatus.textContent);
+    return false;
+  }
 }
 
 function applyState(state){
@@ -1180,7 +1215,7 @@ function updateResults(){
     <article class="filing-check ${escapeHtml(item.status)}"><b>${item.status === 'ok' ? 'OK' : item.status === 'todo' ? '未' : '確認'}</b><div><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.copy)}</p></div></article>
   `).join('');
   textOutput.value = buildText(data);
-  saveState();
+  if(autoSaveMemo.checked) saveState();
 }
 
 function render(){
@@ -1207,7 +1242,13 @@ async function copyText(text, successText){
 }
 
 function shareUrl(){
-  return `${location.origin}${location.pathname}?s=${encodeURIComponent(JSON.stringify(collectState()))}`;
+  const conditions = {
+    y: number(yearInput.value) || currentYear(),
+    m: modeInput.value,
+    a: activityInput.value,
+    tm: taxMethodInput.value
+  };
+  return `${location.origin}${location.pathname}#conditions=${encodeURIComponent(JSON.stringify(conditions))}`;
 }
 
 function downloadCsv(){
@@ -1370,27 +1411,79 @@ document.getElementById('copyBtn').addEventListener('click', () => copyText(text
 document.getElementById('shareBtn').addEventListener('click', () => copyText(shareUrl(), '条件リンクをコピーしました。'));
 document.getElementById('csvBtn').addEventListener('click', downloadCsv);
 document.getElementById('saveBtn').addEventListener('click', () => {
-  saveState();
-  setStatus('このブラウザに保存しました。');
+  if(!saveState()) return;
+  storageStatus.textContent = 'このブラウザに保存しました。';
+  setStatus(storageStatus.textContent);
 });
 
-yearInput.value = currentYear();
-let restored = false;
-const params = new URLSearchParams(location.search);
-if(params.get('s')){
-  try { restored = applyState(JSON.parse(params.get('s'))); } catch {}
+autoSaveMemo.addEventListener('change', () => {
+  if(autoSaveMemo.checked && !saveState()) return;
+  storageStatus.textContent = autoSaveMemo.checked
+    ? '現在の入力を保存しました。以降の変更もこのブラウザに保存します。'
+    : '自動保存をオフにしました。保存済みの記録は残ります。';
+  setStatus(storageStatus.textContent);
+});
+
+document.getElementById('deleteMemoData').addEventListener('click', () => {
+  if(!window.confirm('このブラウザに保存した副業メモと画面の入力内容をすべて削除しますか？ 元に戻せません。ダウンロード済みのCSVやコピーした内容は残ります。')) return;
+  autoSaveMemo.checked = false;
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    storageStatus.textContent = 'ブラウザの保存データを削除できませんでした。自動保存をオフにしました。ブラウザの設定をご確認ください。';
+    setStatus(storageStatus.textContent);
+    return;
+  }
+  viewingSharedMemo = false;
+  applyState({m:'company', a:'writing', tm:'comprehensive', gf:'needFile', mc:true, r:[]});
+  render();
+  storageStatus.textContent = 'このメモの入力と保存データを削除しました。自動保存はオフです。';
+  setStatus(storageStatus.textContent);
+});
+
+// An open tab should not silently re-create a record deleted in another tab.
+window.addEventListener('storage', event => {
+  if(event.key !== STORAGE_KEY && event.key !== null) return;
+  autoSaveMemo.checked = false;
+  viewingSharedMemo = true;
+  storageStatus.textContent = '別のタブで保存内容が変わったため、自動保存をオフにしました。画面の入力は残っています。';
+  setStatus(storageStatus.textContent);
+});
+
+function restoreSharedMemo(){
+  const url = new URL(location.href);
+  const legacy = url.searchParams.get('s');
+  const conditions = new URLSearchParams(url.hash.slice(1)).get('conditions');
+  if(legacy === null && conditions === null) return false;
+  // Remove the old link before deferred scripts run. Keep the original saved memo untouched.
+  url.searchParams.delete('s');
+  if(conditions !== null) url.hash = '';
+  try { history.replaceState(history.state, '', url); } catch {}
+  try {
+    if(conditions !== null){
+      const {y, m, a, tm} = JSON.parse(conditions);
+      return applyState({y, m, a, tm, r:[]});
+    }
+    return applyState(JSON.parse(legacy));
+  } catch { return false; }
 }
-if(!restored){
+
+yearInput.value = currentYear();
+autoSaveMemo.checked = false;
+viewingSharedMemo = restoreSharedMemo();
+if(viewingSharedMemo){
+  storageStatus.textContent = 'リンクの内容を表示中です。保存するまで、このブラウザの記録は変わりません。';
+} else {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if(saved) restored = applyState(JSON.parse(saved));
-  } catch {}
+    if(saved && applyState(JSON.parse(saved))){
+      storageStatus.textContent = '保存済みのメモを読み込みました。変更を残すには、自動保存をオンにするか「このブラウザに保存」を押してください。';
+    }
+  } catch {
+    storageStatus.textContent = '保存済みのメモを読み込めませんでした。入力内容はまだ保存していません。';
+  }
 }
-if(!restored){
-  memoInput.value = '副業の確定申告準備メモ';
-  months = makeMonths();
-  checkedDocs = [];
-}
+if(!months.length) months = makeMonths();
 stateReady = true;
 render();
 </script>

@@ -6,7 +6,6 @@ const ENV_KEYS = [
   'GOOGLE_PLACES_API_KEY',
   'HOTPEPPER_API_KEY',
   'JALAN_API_KEY',
-  'NODE_ENV',
   'RAKUTEN_ACCESS_KEY',
   'RAKUTEN_AFFILIATE_ID',
   'RAKUTEN_APP_ID',
@@ -18,27 +17,24 @@ export default {
   async fetch(request, env) {
     syncProcessEnv(env);
 
-    const url = new URL(request.url);
     const result = await handler({
       httpMethod: request.method,
-      headers: plainHeaders(request.headers),
-      queryStringParameters: Object.fromEntries(url.searchParams.entries())
+      headers: {
+        origin: request.headers.get('origin'),
+        'content-type': request.headers.get('content-type')
+      },
+      body: request.method === 'POST' ? request.body : null,
+      queryStringParameters: request.method === 'GET'
+        ? Object.fromEntries(new URL(request.url).searchParams)
+        : {}
     });
 
-    return new Response(result.body || '', {
+    return new Response(result.statusCode === 204 || request.method === 'HEAD' ? null : result.body, {
       status: result.statusCode || 200,
       headers: result.headers || {}
     });
   }
 };
-
-function plainHeaders(headers) {
-  const output = {};
-  for (const [key, value] of headers.entries()) {
-    output[key] = value;
-  }
-  return output;
-}
 
 function syncProcessEnv(env) {
   if (typeof process === 'undefined' || !process.env || !env) return;

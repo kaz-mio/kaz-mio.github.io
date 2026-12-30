@@ -2,6 +2,32 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'; script-src 'self' 'sha256-v/dpmEZdPeDQEtjdL/thBHXYHOSbkPgznV8/DHd32/4=' 'sha256-VuOInO/pS241vXquWS6clbHUTybAk3c9tAro7G7glZY=' https://unpkg.com/leaflet@1.9.4/dist/leaflet.js; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com/leaflet@1.9.4/dist/leaflet.css; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; media-src 'self' blob:; connect-src 'self' https://kaz-mio-family-trip-search.oqdsfy.workers.dev; frame-src 'none'">
+<meta name="referrer" content="strict-origin">
+<script>
+// Consume shared filters before external scripts run, including older ?s= links.
+const takeSearchShare = (() => {
+  const url = new URL(location.href);
+  const match = url.hash.match(/^#(stay|food)=(.*)$/);
+  const legacy = url.searchParams.get('s');
+  if (!match && legacy === null) return () => null;
+  url.searchParams.delete('s');
+  if (match) url.hash = match[1] + '-search';
+  try { history.replaceState(history.state, '', url.href); } catch {}
+  let share = null;
+  try {
+    const state = JSON.parse(match ? decodeURIComponent(match[2]) : legacy);
+    if (state && typeof state === 'object' && !Array.isArray(state)) {
+      share = {type: match ? match[1] : 'legacy', state};
+    }
+  } catch {}
+  return () => {
+    const value = share;
+    share = null;
+    return value;
+  };
+})();
+</script>
 <meta name="google-site-verification" content="R4_LTr6ogVlBzVQraulLCxlMklt-SKLQ-wnvMtQuFdw">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="/assets/favicon-192.png" sizes="192x192" type="image/png">
@@ -56,7 +82,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&family=Shippori+Mincho:wght@500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous">
 <style>
 :root{--shell:#fff8ea;--paper:#fffdf7;--sand:#ead8b8;--sun:#ffd66e;--coral:#ef7d67;--coral-d:#c65342;--aqua:#60c5d5;--blue:#1f5f7a;--navy:#183447;--leaf:#6fa978;--mint:#d8f1df;--ink:#18242b;--ink2:#52616a;--ink3:#88939a;--line:rgba(24,36,43,.12);--r:8px;--shadow:0 16px 46px rgba(24,52,71,.13);--soft:0 8px 24px rgba(24,52,71,.09);}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
@@ -219,7 +245,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
 </style>
 <link rel="stylesheet" href="/assets/site-experience.css?v=20260710">
 <script src="/assets/site-experience.js?v=20260710" defer></script>
-<script src="assets/analytics.js" defer></script>
+<script src="assets/analytics.js?v=20261230-privacy" defer></script>
 <link rel="stylesheet" href="/assets/life-lightly.css?v=20260912-1">
 <script src="/assets/site-dates.js?v=20260912-1" defer></script>
 </head>
@@ -264,11 +290,11 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
   <section class="tool-brief" aria-label="このツールでできること">
     <div class="tool-brief-head">
       <h2>探す前の条件を、持ち歩ける形にする。</h2>
-      <p>宿と食事場所を別々に整えられます。条件は自動保存され、検索語や共有リンク、問い合わせ文例として持ち帰れます。</p>
+      <p>宿と食事場所を別々に整えられます。検索語や条件リンク、問い合わせ文例をコピーできます。</p>
     </div>
     <div class="tool-brief-grid">
       <article class="tool-brief-card"><small>01 / Search</small><strong>宿と食事を分けて探す</strong><span>寝具・お風呂・座席・待ち時間など、場面ごとに条件を足せます。</span></article>
-      <article class="tool-brief-card"><small>02 / Share</small><strong>条件リンクをコピー</strong><span>選んだ地域、年齢、条件を同じ状態で開けるリンクにできます。</span></article>
+      <article class="tool-brief-card"><small>02 / Share</small><strong>条件リンクをコピー</strong><span>宿と食事を分けて、選んだ地域や設備条件を家族に送れます。</span></article>
       <article class="tool-brief-card"><small>03 / Message</small><strong>確認文例をコピー</strong><span>予約前に聞きたいことを、宿やお店へ送りやすい文章にできます。</span></article>
       <a class="tool-brief-card" href="family_trip_meal_guide.html"><small>04 / Guide</small><strong>子連れ宿・食事を設備条件から選ぶ</strong><span>寝具、お風呂、座席、食事時間をどう比べるか、検索前の順番を確認できます。</span></a>
     </div>
@@ -430,9 +456,10 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
       </div>
       <div class="query-actions">
         <button class="copy-btn" type="button" id="copyQuery">検索語をコピー</button>
-        <button class="copy-btn ghost" type="button" id="shareStay">条件リンクをコピー</button>
+        <button class="copy-btn ghost" type="button" id="shareStay" aria-describedby="stayShareNote">宿の条件リンクをコピー</button>
       </div>
     </div>
+    <p class="compare-note" id="stayShareNote">宿のリンクで共有するのは地域・施設の新しさ・チェック項目だけです。日付、泊数、人数、子どもの年齢、自由入力、現在地は含みません。</p>
     <div class="providers">
       <a class="provider" id="rakutenLink" target="_blank" rel="noopener">楽天トラベル</a>
       <a class="provider" id="jalanLink" target="_blank" rel="noopener">じゃらん</a>
@@ -451,12 +478,13 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
           <p>楽天トラベルの空室・施設候補を中心に、使えるAPIと検索リンクを子連れ目線の確認軸で見比べやすくします。</p>
         </div>
         <div class="compare-actions">
-          <button class="copy-btn ghost" type="button" id="useCurrentLocationStay">現在地で探す</button>
+          <button class="copy-btn ghost" type="button" id="useCurrentLocationStay" aria-describedby="stayLocationNote">現在地で探す</button>
           <button class="copy-btn ghost" type="button" id="clearCurrentLocationStay" hidden>選択エリアに戻す</button>
           <button class="copy-btn ghost" type="button" id="refreshStayCompare">比較候補を更新</button>
           <button class="copy-btn ghost" type="button" id="copyStayCompare">比較メモをコピー</button>
         </div>
       </div>
+      <p class="compare-note" id="stayLocationNote">「現在地で探す」を選んで許可すると、約1km刻みの位置情報と検索条件を、宿の候補を探すために当サイトの検索APIと提携先に送ります。「選択エリアに戻す」で位置情報の利用を終了できます。</p>
       <div class="compare-context" id="stayCompareContext" aria-live="polite"></div>
       <div class="api-status" id="stayApiStatus"><strong>比較準備:</strong> 各掲載元を開いて、最新の空き状況・料金・設備を確認できる形にしています。</div>
       <div class="map-shell" id="stayMapShell" hidden>
@@ -466,7 +494,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
       <div class="result-grid" id="stayResultGrid" aria-live="polite"></div>
       <p class="compare-note">宿の設備や貸出品は部屋タイプ・プランで変わります。気になる候補は、掲載元の詳細ページと宿への確認で最終判断してください。Google Places はAPIキー設定後に周辺評価の補助候補として表示します。じゃらんのAPIデータを表示する場合は、<a href="https://www.jalan.net/jw/jwp0000/jww0001.do" target="_blank" rel="noopener">じゃらん Web サービス</a>を利用します。</p>
     </div>
-    <p class="note">※「比較候補を更新」では楽天トラベルAPIの候補を表示します。日付を入れた場合は空室検索を優先し、日付がない場合や空室候補がない場合は施設検索に切り替えます。検索リンクは各掲載元の最新ページを開くための補助です。<br>※選んだ条件はこのブラウザに自動で保存され、次に開いたときも残ります。「条件リンクをコピー」を使うと、同じ条件のままこのページを家族と共有できます。</p>
+    <p class="note">※「比較候補を更新」では楽天トラベルAPIの候補を表示します。日付を入れた場合は空室検索を優先し、日付がない場合や空室候補がない場合は施設検索に切り替えます。検索リンクは各掲載元の最新ページを開くための補助です。<br><span class="save-note">※選んだ条件はこのブラウザに自動で保存され、次に開いたときも残ります。</span></p>
     <p><a class="result-link" style="display:inline-block;padding:.7rem 0;font-size:.9rem;text-decoration:underline;text-underline-offset:.25em" href="family_trip_meal_guide.html#stay-transport" data-route-intent="stay_to_transport" data-placement="stay_results">宿までの送迎・レンタカーの確認ポイント →</a></p>
   </section>
 
@@ -610,9 +638,10 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
       </div>
       <div class="query-actions">
         <button class="copy-btn" type="button" id="copyFoodQuery">検索語をコピー</button>
-        <button class="copy-btn ghost" type="button" id="shareFood">条件リンクをコピー</button>
+        <button class="copy-btn ghost" type="button" id="shareFood" aria-describedby="foodShareNote">食事の条件リンクをコピー</button>
       </div>
     </div>
+    <p class="compare-note" id="foodShareNote">食事のリンクで共有するのは地域・時間帯・施設の新しさ・チェック項目だけです。宿の条件、子どもの年齢、自由入力、現在地は含みません。</p>
     <div class="providers">
       <a class="provider" id="googleMapsLink" target="_blank" rel="noopener">Googleマップ</a>
       <a class="provider" id="tabelogLink" target="_blank" rel="noopener">食べログ検索</a>
@@ -628,12 +657,13 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
           <p>ホットペッパーの店舗候補を中心に、Google Placesを補助にして、座席・待ち時間・設備の観点で比べます。</p>
         </div>
         <div class="compare-actions">
-          <button class="copy-btn ghost" type="button" id="useCurrentLocationFood">現在地で探す</button>
+          <button class="copy-btn ghost" type="button" id="useCurrentLocationFood" aria-describedby="foodLocationNote">現在地で探す</button>
           <button class="copy-btn ghost" type="button" id="clearCurrentLocationFood" hidden>選択エリアに戻す</button>
           <button class="copy-btn ghost" type="button" id="refreshFoodCompare">比較候補を更新</button>
           <button class="copy-btn ghost" type="button" id="copyFoodCompare">比較メモをコピー</button>
         </div>
       </div>
+      <p class="compare-note" id="foodLocationNote">「現在地で探す」を選んで許可すると、約1km刻みの位置情報と検索条件を、お店の候補を探すために当サイトの検索APIと提携先に送ります。「選択エリアに戻す」で位置情報の利用を終了できます。</p>
       <div class="compare-context" id="foodCompareContext" aria-live="polite"></div>
       <div class="api-status" id="foodApiStatus"><strong>比較準備:</strong> 各掲載元を開いて、最新の席情報・予約可否・設備を確認できる形にしています。</div>
       <div class="map-shell" id="foodMapShell" hidden>
@@ -643,7 +673,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
       <div class="result-grid" id="foodResultGrid" aria-live="polite"></div>
       <p class="compare-note">飲食店の席や設備は時間帯・店舗運用で変わります。気になる候補は、掲載元の詳細ページとお店への確認で最終判断してください。Google Places はAPIキー設定後に地図評価の補助候補として表示します。</p>
     </div>
-    <p class="note">※飲食店の設備は店舗や時間帯で変わることがあります。座敷・個室・ベビーカー可否・離乳食持ち込みは、予約前に店舗へ確認すると安心です。<br>※こちらの条件もブラウザに自動保存されます。条件リンクのコピーで共有もできます。</p>
+    <p class="note">※飲食店の設備は店舗や時間帯で変わることがあります。座敷・個室・ベビーカー可否・離乳食持ち込みは、予約前に店舗へ確認すると安心です。<br><span class="save-note">※こちらの条件もブラウザに自動保存されます。</span></p>
   </section>
 
   <section id="checklist">
@@ -711,7 +741,7 @@ textarea{width:100%;min-height:126px;border-radius:8px;border:1px solid rgba(255
   <p class="ft-copy">© <span data-current-year>2026</span> KAZ &amp; MIO | LIFE, LIGHTLY ─ 広告を含む場合があります</p>
 </footer>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <script>
 const stayDestination = document.getElementById('destination');
 const stayArea = document.getElementById('stayArea');
@@ -740,9 +770,10 @@ const stayLinks = {
   google: document.getElementById('googleLink')
 };
 const API_ENDPOINTS = location.hostname === 'kaz-mio.com'
-  ? ['https://kaz-mio-family-trip-search.oqdsfy.workers.dev', 'https://bespoke-twilight-56d54d.netlify.app/api/family-trip-search']
+  ? ['https://kaz-mio-family-trip-search.oqdsfy.workers.dev']
   : ['/api/family-trip-search', '/.netlify/functions/family-trip-search'];
-const API_CACHE_PREFIX = 'kazmio_family_api_cache_v1:';
+// Keep only the most recent non-location search for each panel, in memory.
+const recentSearches = new Map();
 const API_CACHE_TTL = 1000 * 60 * 10;
 const currentGeo = {stay: null, food: null};
 const comparisonMaps = {};
@@ -1166,24 +1197,6 @@ const renderFallbackComparison = type => {
   const items = config.links().map((item, index) => ({...item, label: `${index + 1}番目`}));
   renderComparisonCards(type, items, '<strong>比較準備:</strong> 条件に合わせた検索先を並べています。リンク先で最新の空き状況・席情報・設備を確認してください。');
 };
-const apiCacheKey = params => `${API_CACHE_PREFIX}${params.toString()}`;
-const readApiCache = key => {
-  try {
-    const cached = JSON.parse(sessionStorage.getItem(key) || 'null');
-    if (!cached || !cached.time || Date.now() - cached.time > API_CACHE_TTL) {
-      sessionStorage.removeItem(key);
-      return null;
-    }
-    return {...cached.data, cacheHit: true};
-  } catch {
-    return null;
-  }
-};
-const writeApiCache = (key, data) => {
-  try {
-    sessionStorage.setItem(key, JSON.stringify({time: Date.now(), data}));
-  } catch {}
-};
 const applyCurrentGeoParams = (type, params) => {
   const geo = currentGeo[type];
   if (!geo) return;
@@ -1224,20 +1237,29 @@ const fetchApiComparison = async type => {
     renderFallbackComparison(type);
     config.status.hidden = false;
     config.status.className = 'api-status is-error';
-    config.status.innerHTML = '<strong>検索リンクで比較:</strong> 現在は各掲載元の最新ページを開いて確認する形です。比較メモもこの条件で作れます。';
+    config.status.textContent = currentGeo[type]
+      ? '現在地付近の候補を取得できませんでした。地域を選んで、各掲載元の検索リンクをお使いください。'
+      : '比較候補を取得できませんでした。各掲載元の検索リンクから空き状況や設備をご確認ください。';
   }
 };
 const fetchApiResults = async params => {
-  const key = apiCacheKey(params);
-  const cached = readApiCache(key);
-  if (cached) return cached;
+  const type = params.get('type');
+  const body = JSON.stringify(Object.fromEntries(params));
+  const canCache = !params.has('lat') && !params.has('lng');
+  const cached = canCache && recentSearches.get(type);
+  if (cached && cached.body === body && Date.now() - cached.time < API_CACHE_TTL) return cached.data;
   let lastError;
   for (const endpoint of API_ENDPOINTS) {
     try {
-      const response = await fetch(`${endpoint}?${params.toString()}`, {headers: {'Accept': 'application/json'}});
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || `api-${response.status}`);
-      writeApiCache(key, data);
+      // Do not retry as GET, even while one deployment still uses the older API.
+      const response = await fetch(endpoint, {
+        method: 'POST', headers: {'Accept': 'application/json', 'Content-Type': 'application/json'},
+        body, cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error'
+      });
+      if (!response.ok) throw new Error(`api-${response.status}`);
+      const data = await response.json();
+      if (data.searchTransport !== 'json-post-v1' || data.type !== type) throw new Error('unsupported-api');
+      if (canCache) recentSearches.set(type, {body, time: Date.now(), data});
       return data;
     } catch (error) {
       lastError = error;
@@ -1280,8 +1302,8 @@ const useCurrentLocation = type => {
   navigator.geolocation.getCurrentPosition(
     position => {
       currentGeo[type] = {
-        lat: Number(position.coords.latitude.toFixed(6)),
-        lng: Number(position.coords.longitude.toFixed(6))
+        lat: Number(position.coords.latitude.toFixed(2)),
+        lng: Number(position.coords.longitude.toFixed(2))
       };
       button.disabled = false;
       syncGeoControls(type);
@@ -1426,10 +1448,21 @@ const applyState = state => {
   applyCheckBits(foodChecks, state.fc);
   return true;
 };
-const buildShareUrl = () => {
-  const state = collectState();
-  Object.keys(state).forEach(key => { if (state[key] === '') delete state[key]; });
-  return `${location.origin}${location.pathname}?s=${encodeURIComponent(JSON.stringify(state))}`;
+// Enforce the same allowlist when building and reading each new share link.
+const shareFields = {
+  stay: ['d', 'a', 'sn', 'sc'],
+  food: ['fd', 'fa', 'ft', 'fn', 'fc']
+};
+const sharedFilters = (type, state) => {
+  const allowed = {};
+  for (const key of shareFields[type]) {
+    if (typeof state[key] === 'string' && state[key]) allowed[key] = state[key];
+  }
+  return allowed;
+};
+const buildShareUrl = type => {
+  const state = sharedFilters(type, collectState());
+  return `${location.origin}${location.pathname}#${type}=${encodeURIComponent(JSON.stringify(state))}`;
 };
 const addSuggestedChecks = (inputs, values) => {
   const wanted = new Set(values || []);
@@ -1463,8 +1496,8 @@ document.getElementById('copyQuery').addEventListener('click', () => copyText(st
 document.getElementById('copyFoodQuery').addEventListener('click', () => copyText(foodQueryText.textContent, document.getElementById('copyFoodQuery')));
 document.getElementById('copyTemplate').addEventListener('click', () => copyText(document.getElementById('messageTemplate').value, document.getElementById('copyTemplate')));
 document.getElementById('copyFoodTemplate').addEventListener('click', () => copyText(document.getElementById('foodMessageTemplate').value, document.getElementById('copyFoodTemplate')));
-document.getElementById('shareStay').addEventListener('click', () => copyText(buildShareUrl(), document.getElementById('shareStay')));
-document.getElementById('shareFood').addEventListener('click', () => copyText(buildShareUrl(), document.getElementById('shareFood')));
+document.getElementById('shareStay').addEventListener('click', () => copyText(buildShareUrl('stay'), document.getElementById('shareStay')));
+document.getElementById('shareFood').addEventListener('click', () => copyText(buildShareUrl('food'), document.getElementById('shareFood')));
 useCurrentLocationStay.addEventListener('click', () => useCurrentLocation('stay'));
 useCurrentLocationFood.addEventListener('click', () => useCurrentLocation('food'));
 clearCurrentLocationStay.addEventListener('click', () => clearCurrentGeo('stay', {refresh: true}));
@@ -1512,22 +1545,27 @@ updateAreaSelect(stayDestination, stayArea);
 updateAreaSelect(foodDestination, foodArea);
 syncGeoControls('stay');
 syncGeoControls('food');
-const initParams = new URLSearchParams(location.search);
-let restored = false;
-if (initParams.get('s')) {
-  try { restored = applyState(JSON.parse(initParams.get('s'))); } catch {}
-}
-if (!restored) {
+const share = takeSearchShare();
+if (share) {
+  applyState(share.type === 'legacy' ? share.state : sharedFilters(share.type, share.state));
+  document.querySelectorAll('.save-note').forEach(note => {
+    note.textContent = '※共有リンクを開いています。この画面の変更は自動保存されません。';
+  });
+} else {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) restored = applyState(JSON.parse(saved));
+    if (saved) applyState(JSON.parse(saved));
   } catch {}
+  const initParams = new URLSearchParams(location.search);
+  const stayParam = initParams.get('stay');
+  if (Object.hasOwn(stayPresets, stayParam)) applyPreset(stayChecks, stayPresets[stayParam], stayExtra, updateStayLinks, 'stay_link');
+  const foodParam = initParams.get('food');
+  if (Object.hasOwn(foodPresets, foodParam)) applyPreset(foodChecks, foodPresets[foodParam], foodExtra, updateFoodLinks, 'food_link');
+  stateReady = true;
 }
-const stayParam = initParams.get('stay');
-if (stayParam && stayPresets[stayParam]) applyPreset(stayChecks, stayPresets[stayParam], stayExtra, updateStayLinks, 'stay_link');
-const foodParam = initParams.get('food');
-if (foodParam && foodPresets[foodParam]) applyPreset(foodChecks, foodPresets[foodParam], foodExtra, updateFoodLinks, 'food_link');
-stateReady = true;
+window.addEventListener('hashchange', () => {
+  if (/^#(stay|food)=/.test(location.hash)) location.reload();
+});
 updateStayLinks();
 updateFoodLinks();
 </script>
