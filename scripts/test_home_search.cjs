@@ -17,6 +17,7 @@ function check(api) {
     assert.ok(find(title).some(item => item.href === href), href);
   }
   for (const [query, slug] of [
+    ['お釣り 集金', 'change_maker'], ['引越 資源ゴミ', 'last_garbage_day'],
     ['ｵﾑﾂ　買置き', 'diaper_size_check'], ['買い置き ミルク', 'baby_stock_manager'],
     ['お出かけ 持ち物', 'outing_checklist'], ['外出 赤ちゃん', 'baby_outing_items_guide'],
     ['旅行 宿', 'family_stay_search'], ['旅行 北海道', 'kosodate_onsen_bath_bed_guide'],

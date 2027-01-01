@@ -1,0 +1,22 @@
+.km .yen-bill input,body.life-lightly .km .yen-bill input{font:620 1.9rem/1.2 system-ui;padding:10px 14px;min-height:59px}
+.km .yen-bill{font-size:1.18rem;gap:11px}
+.km .wallet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 14px}
+.km .coin-row{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;align-items:center;gap:4px}
+.km .coin-row>*{padding:4px 0;min-height:45px}
+.km .coin-row input{text-align:center;width:100%}
+.km .coin-row button{font-size:1rem;letter-spacing:0}
+.km .coin-row .coin-plus{background:var(--mint);border:1px solid transparent;font-size:.9rem}
+.km .coin-row:nth-child(n+5) .coin-plus{background:#f7edcf}
+.km .coin-row .coin-plus:active{border-color:#496655}
+.km .coin-row.filled .coin-plus{border-color:#4f795f;box-shadow:inset 0 0 0 1px #4f795f}
+.km .coin-bits{display:flex;flex-wrap:wrap;gap:6px}
+.km .coin-bit{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 5px;border:1px solid #d9e1d2;background:#f5f7f0;border-radius:9px;font-size:.85rem;color:var(--fir)}
+.km .coin-bit b{font:650 14px/1.1 system-ui;display:inline-grid;place-items:center;border-radius:50%;min-width:34px;min-height:34px;background:#edcf8a;border:1px solid #bb944b;color:#59431d}
+.km .coin-bit b.paper{border-radius:4px;width:56px;height:30px;min-height:30px;background:#e0ece0;border-color:#90a88c;color:#254934}
+.km .coin-bit b.silver{background:#e7e8e4;border-color:#acb4b3;color:#3f5154}
+.km .coin-bit b.copper{background:#f2daca;border-color:#bf9373;color:#753f2a}
+.km .tender{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #ffffff40;padding:8px 0 16px}
+.km .coin-fact{border-bottom:1px dashed var(--rule);padding-bottom:14px}
+@media(max-width:980px){.km .wallet{gap:7px}.km .coin-row{grid-template-columns:minmax(0,1fr) 42px 42px;gap:3px}.km .coin-row .coin-plus{font-size:.84rem}}
+@media(max-width:420px){.km .coin-row{grid-template-columns:minmax(0,1fr) 36px 39px}.km .coin-row .coin-plus{font-size:.78rem;letter-spacing:-.04em}}
+@media(max-width:389px){.km .wallet{gap:8px}.km .coin-row{grid-template-columns:1fr 1fr;gap:3px}.km .coin-row .coin-plus{grid-column:1/-1;font-size:1rem;letter-spacing:0}.km .coin-row button:last-child{background:#f8f9f5}}

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'sha256-+BPctqIO1tItoFw+grgNYnaZ+o3a1WhV9dee9p/Hg0Q=' 'sha256-AHOh5E5Ltiy10iJMXeeJMDamZfg9M0jzgXL0FSItlzI=' 'sha256-dsIbgKavboOvX/igZV4nK2ebdX6VbSPzSUbIfEYlzMk='; script-src-attr 'none'; worker-src 'none'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: blob: 'self'; media-src 'self'; connect-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>配布ファイルを開く | KAZ &amp; MIO</title>
+<meta name="description" content="KAZ &amp; MIOの配布ファイルをこのブラウザで開きます。処理は端末内で行います。">
+<link rel="canonical" href="https://kaz-mio.com/tool_reader.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="KAZ &amp; MIO | LIFE, LIGHTLY">
+<meta property="og:url" content="https://kaz-mio.com/tool_reader.html">
+<meta property="og:title" content="配布ファイルを開く">
+<meta property="og:description" content="KAZ &amp; MIOの配布ファイルをこのブラウザで開きます。処理は端末内で行います。">
+<meta property="og:image" content="https://kaz-mio.com/assets/home-life-hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf8f2">
+<link rel="icon" href="/assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="/assets/life-lightly.css?v=20260912-1">
+<link rel="stylesheet" href="/assets/everyday.css?v=20270102-1">
+
+<meta name="robots" content="noindex,nofollow">
+
+</head>
+<body class="life-lightly" data-custom-affordance>
+<a class="ll-skip" href="#ll-main">本文へ進む</a>
+<header class="ll-header">
+<a class="ll-wordmark" href="/" aria-label="KAZ &amp; MIO ホーム">KAZ &amp; MIO<span>LIFE, LIGHTLY</span></a>
+<nav class="ll-nav" aria-label="メインナビゲーション"><a href="/#tools">無料ツール</a><a href="/#articles">記事</a><a href="/#booth">BOOTH</a><a href="/profile.html">サイトについて</a></nav>
+</header>
+<main class="km" id="ll-main">
+<div class="intro"><svg viewBox="0 0 112 112" aria-hidden="true" fill="none" stroke="#1a443a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="56" cy="56" r="51" fill="#e3eddb" stroke="none"/><rect x="30" y="12" width="52" height="88" rx="9" fill="#fffdf4"/><path d="M48 21h16M53 91h6"/><rect x="39" y="35" width="34" height="42" rx="4" fill="#f2cc79"/><path d="M56 43v21m-8-7 8 8 8-8"/></svg><div><span class="kicker">Local file reader</span><h1>配布ファイルを開く</h1></div><p class="lede">BOOTHで入手した、ソフト入りのPDFを選んでください。</p></div>
+<noscript><p class="problem">ご利用にはブラウザのJavaScriptを有効にしてください。</p></noscript>
+<div class="layout">
+  <section class="boxed stack">
+    <div id="stored-apps" class="tight" hidden></div>
+    <div class="tight">
+      <span class="kicker">OPEN FILE</span>
+      <h2 id="reader-title">お使いの端末から選択</h2>
+      <p class="micro">購入したPDF、または展開前のPC用ZIPに入っているソフトを、このブラウザで開きます。</p>
+    </div>
+    <div class="tight">
+      <label class="check"><input type="checkbox" id="remember-app">次回用にソフトをこのブラウザに保存</label>
+      <p class="micro">自分専用の端末でのみ選んでください。作業中の写真や採寸データは保存されません。</p>
+      <button id="read-file" type="button" class="main-action">配布ファイルを選んで開く</button>
+      <input type="file" id="package-input" accept=".pdf,application/pdf,.zip,application/zip" hidden>
+      <p role="status" class="feedback" id="read-state"></p>
+      <p role="alert" class="problem" id="read-failure"></p>
+    </div>
+  </section>
+  <section class="boxed stack">
+    <h2>はじめて使うとき</h2>
+    <ol><li>BOOTHからダウンロードしたPDFを「ファイル」や「ダウンロード」に保存します。</li>
+    <li>このページをSafariやChromeの通常のタブで開きます。</li>
+    <li>上のボタンを押し、保存したPDFを選びます。ファイルはサーバーに送られません。</li></ol>
+    <div class="note">次回はこのページをブックマークから開きます。保存済みのソフトがあれば、ファイル選択を省略できます。</div>
+  </section>
+</div>
+<div class="help tight">
+  <details><summary>うまく開けないとき</summary>
+    <p>PDF閲覧アプリで上書きしたもの、印刷して作り直したものは使えません。購入履歴から元のファイルをダウンロードし直し、端末に保存して選択してください。ZIPは展開せずそのままでも選べます。</p>
+  </details>
+  <details><summary>端末内に保存したソフトを消すには</summary><p>このページの「保存分を削除」を押します。ブラウザのサイトデータ消去やプライベートモードの終了でも保存分が消える場合があります。元の配布ファイルは手元に保管してください。</p></details>
+</div>
+
+<footer class="footerline"><a href="/#tools">無料ツール一覧へ</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシー</a><span>© KAZ &amp; MIO</span></footer>
+</main>
+<script type="application/json" id="approved-packages">[{"id":"pack","name":"しまい方カメラ","size":123133,"offset":81454,"length":40705,"sha256":"e14c75999d4e0b1e3028485ae144b5a42904593a38e2c42ee936d1b0e4cc431f","scriptHash":"sha256-AHOh5E5Ltiy10iJMXeeJMDamZfg9M0jzgXL0FSItlzI="},{"id":"pack","name":"しまい方カメラ","size":133838,"offset":40,"length":40705,"sha256":"e47646ff55bf3c7581c7700ed8c723e17da96b01700056fd074c2bd3c195fd48","scriptHash":"sha256-AHOh5E5Ltiy10iJMXeeJMDamZfg9M0jzgXL0FSItlzI="},{"id":"fit","name":"それ、ちゃんと開く？","size":130205,"offset":86315,"length":42916,"sha256":"bf62bbc2e56ed014df00263472f4d432a87e35b31cf9439fa6f3908cd9a2da99","scriptHash":"sha256-dsIbgKavboOvX/igZV4nK2ebdX6VbSPzSUbIfEYlzMk="},{"id":"fit","name":"それ、ちゃんと開く？","size":141276,"offset":40,"length":42916,"sha256":"40d86a209631dd8c30ad78df288830d476d78a7571d99edabd440247521cd809","scriptHash":"sha256-dsIbgKavboOvX/igZV4nK2ebdX6VbSPzSUbIfEYlzMk="}]</script>
+<script>(function(){
+  'use strict';
+  const $=id=>document.getElementById(id), packages=JSON.parse($('approved-packages').textContent);
+  const status=$('read-state'),error=$('read-failure'),file=$('package-input'),open=$('read-file'),list=$('stored-apps');
+  const requested=location.hash.slice(1);
+  const catalog=[...new Map(packages.map(p=>[p.id,p.name])).entries()];
+  const title=catalog.find(([id])=>id===requested);
+  if(title)$('reader-title').textContent=title[1];
+  let loading=false;
+  function storage(operation){
+    return new Promise((resolve,reject)=>{
+      const request=indexedDB.open('KM.Reader',1);
+      request.onupgradeneeded=()=>request.result.createObjectStore('releases');
+      request.onerror=request.onblocked=()=>reject(new Error('storage unavailable'));
+      request.onsuccess=()=>{
+        const db=request.result;
+        try{
+          const tx=db.transaction('releases','readwrite'), store=tx.objectStore('releases');
+          const result=operation(store);
+          tx.oncomplete=()=>{db.close();resolve(result.result)};
+          tx.onerror=tx.onabort=()=>{db.close();reject(new Error('storage unavailable'))};
+        }catch(e){db.close();reject(e)}
+      };
+    });
+  }
+  function btn(text,fn,cls){
+    const el=document.createElement('button');el.type='button';el.className=cls;el.textContent=text;
+    el.addEventListener('click',fn);return el;
+  }
+  async function saved(){
+    list.replaceChildren();list.hidden=true;
+    try{
+      const keys=await storage(s=>s.getAllKeys());
+      for(const [id,name] of catalog.slice().sort(a=>a[0]===requested?-1:1)){
+        if(!keys.includes(id))continue;
+        const bar=document.createElement('div');bar.className='tight topline';
+        bar.append(btn('保存した「'+name+'」を開く',async()=>{
+          try{await launch(await storage(s=>s.get(id)),false)}
+          catch{error.textContent='保存内容を読み込めません。元の配布ファイルを選んでください。'}
+        },'main-action'),
+        btn('「'+name+'」の保存分を削除',async()=>{
+          if(!confirm('このブラウザから「'+name+'」のソフトを削除しますか？'))return;
+          try{await storage(s=>s.delete(id));status.textContent='ブラウザの保存分を削除しました。';await saved()}
+          catch{error.textContent='削除できませんでした。ブラウザのサイトデータを確認してください。'}
+        },'minor plain danger'));
+        list.append(bar);list.hidden=false;
+      }
+    }catch{$('remember-app').checked=false;$('remember-app').disabled=true;status.textContent='この環境では毎回ファイルを選んでください。'}
+  }
+  const unsupported='BOOTHから入手した元のPDFまたはZIPを選んでください。上書き保存したファイルは開けません。';
+  async function launch(buf,remember){
+    if(loading)return;
+    loading=true;open.disabled=true;error.textContent='';status.textContent='端末内でファイルを確認しています。';
+    try{
+      if(!window.crypto||!window.crypto.subtle)throw new Error('SafariやChromeの通常のタブで公式ページを開いてください。');
+      if(!(buf instanceof ArrayBuffer)||!packages.some(p=>p.size===buf.byteLength))throw new Error(unsupported);
+      const sha=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));
+      const hex=Array.from(sha,n=>n.toString(16).padStart(2,'0')).join('');
+      const desc=packages.find(p=>p.sha256===hex&&p.size===buf.byteLength);
+      if(!desc)throw new Error(unsupported);
+      const target=new Uint8Array(buf,desc.offset,desc.length);
+      const html=new TextDecoder('utf-8',{fatal:true}).decode(target);
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const app=doc.getElementById('km-app'), css=doc.getElementById('km-style'), source=doc.getElementById('km-code');
+      if(!app||!css||!source||app.dataset.product!==desc.id)throw new Error(unsupported);
+      const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source.textContent));
+      if('sha256-'+btoa(String.fromCharCode(...new Uint8Array(hash)))!==desc.scriptHash)throw new Error(unsupported);
+      if(remember){
+        try{await storage(s=>s.put(buf,desc.id))}
+        catch{if(!confirm('ブラウザに保存できません。今回は保存せずに開きますか？')){status.textContent='';return}}
+      }
+      document.title=desc.name+' | KAZ & MIO';
+      for(const link of document.querySelectorAll('link[rel=stylesheet]'))link.remove();
+      const style=document.createElement('style');style.textContent=css.textContent;document.head.append(style);
+      document.body.className='';document.body.setAttribute('data-local-reader','');
+      document.body.replaceChildren(document.importNode(app,true));
+      const code=document.createElement('script');code.textContent=source.textContent;document.body.append(code);
+      window.scrollTo(0,0);
+    }catch(e){
+      error.textContent=e.message===unsupported||e.message.startsWith('Safari')?e.message:'開けませんでした。元の配布ファイルとブラウザを確認してください。';
+      status.textContent='';
+    }finally{loading=false;open.disabled=false}
+  }
+  open.addEventListener('click',()=>file.click());
+  file.addEventListener('change',async()=>{
+    const chosen=file.files[0];file.value='';
+    if(!chosen||loading)return;
+    error.textContent=status.textContent='';
+    if(!packages.some(p=>p.size===chosen.size)){error.textContent=unsupported;return}
+    try{await launch(await chosen.arrayBuffer(),$('remember-app').checked)}
+    catch{error.textContent='端末のファイルを読み込めません。ダウンロードしてから選び直してください。'}
+  });
+  saved();
+})();</script>
+</body>
+</html>

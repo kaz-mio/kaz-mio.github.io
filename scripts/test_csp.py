@@ -1,5 +1,7 @@
 """Regression checks for the static site's CSP. Run with python scripts/test_csp.py."""
 import base64
+import json
+import re
 from hashlib import sha256
 import unittest
 
@@ -14,6 +16,25 @@ def directives(html):
 
 
 class PolicyTests(unittest.TestCase):
+    def test_local_tools(self):
+        for page in ('last_garbage_day', 'change_maker', 'tool_reader'):
+            html = (ROOT / (page + '.html')).read_text(encoding='utf-8')
+            rules = directives(html)
+            self.assertEqual(rules['connect-src'], ["'none'"])
+            self.assertEqual(rules['frame-src'], ["'none'"])
+            self.assertNotIn('assets/analytics.js', html)
+            if page == "tool_reader":
+                self.assertTrue(all(s.startswith("'sha256-") for s in rules['script-src']))
+                manifest = json.loads(re.search(r'id="approved-packages">(.*?)</script>', html)[1])
+                self.assertTrue(manifest)
+                for item in manifest:
+                    self.assertIn("'" + item['scriptHash'] + "'", rules['script-src'])
+                    self.assertRegex(item['sha256'], '^[0-9a-f]{64}$')
+                    self.assertLessEqual(item['offset'] + item['length'], item['size'])
+                    self.assertGreater(item['length'], 0)
+                with self.assertRaises(ValueError):
+                    render(page, html.replace('"scriptHash"', '"notApproved"'))
+
     def test_published_pages(self):
         seen = set()
         for path, html, expected in pages():

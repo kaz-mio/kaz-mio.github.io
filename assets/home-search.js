@@ -3,6 +3,8 @@
 
   // Only add terms that a reader would use but that the headline may omit.
   const aliases = {
+    change_maker: 'お釣り 釣銭 お金 現金 硬貨 小銭 財布 両替 集金 ロッカー 会計',
+    last_garbage_day: 'ごみ ゴミ出し 引越 引っ越し 退去 収集日 資源ごみ 分別 ごみの日 カレンダー 旅行',
     baby_stock_manager: '買い置き 在庫 補充',
     diaper_size_check: '買い足し ストック サイズアップ',
     diaper_size_stock_guide: 'サイズアップ ストック',

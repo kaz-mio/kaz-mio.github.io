@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self'; script-src-attr 'none'; worker-src 'none'; style-src 'unsafe-inline' 'self'; font-src data: 'self'; img-src data: blob: 'self'; media-src 'self'; connect-src 'none'; frame-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>おつりメーカー｜必要な小銭を残す支払い方を計算 | KAZ &amp; MIO</title>
+<meta name="description" content="お会計の金額と財布の中身から、欲しい硬貨を残せる現金の支払い方とおつりを計算。集金袋やコインロッカーの小銭を用意したいときに、スマホから無料で使えます。">
+<link rel="canonical" href="https://kaz-mio.com/change_maker.html">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="KAZ &amp; MIO | LIFE, LIGHTLY">
+<meta property="og:url" content="https://kaz-mio.com/change_maker.html">
+<meta property="og:title" content="おつりメーカー｜必要な小銭を残す支払い方を計算">
+<meta property="og:description" content="お会計の金額と財布の中身から、欲しい硬貨を残せる現金の支払い方とおつりを計算。集金袋やコインロッカーの小銭を用意したいときに、スマホから無料で使えます。">
+<meta property="og:image" content="https://kaz-mio.com/assets/home-life-hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#faf8f2">
+<link rel="icon" href="/assets/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="stylesheet" href="/assets/life-lightly.css?v=20260912-1">
+<link rel="stylesheet" href="/assets/everyday.css?v=20270102-1">
+<link rel="stylesheet" href="/assets/change-maker.css?v=20270102-1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"おつりメーカー","description":"お会計の金額と財布の中身から、欲しい硬貨を残せる現金の支払い方とおつりを計算。集金袋やコインロッカーの小銭を用意したいときに、スマホから無料で使えます。","url":"https://kaz-mio.com/change_maker.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"}}</script>
+<script defer src="/assets/site-dates.js?v=20270102-1"></script>
+<script defer src="/assets/change-plan.js?v=20270102-1"></script>
+<script defer src="/assets/change-maker.js?v=20270102-1"></script>
+</head>
+<body class="life-lightly" data-custom-affordance>
+<a class="ll-skip" href="#ll-main">本文へ進む</a>
+<header class="ll-header">
+<a class="ll-wordmark" href="/" aria-label="KAZ &amp; MIO ホーム">KAZ &amp; MIO<span>LIFE, LIGHTLY</span></a>
+<nav class="ll-nav" aria-label="メインナビゲーション"><a href="/#tools">無料ツール</a><a href="/#articles">記事</a><a href="/#booth">BOOTH</a><a href="/profile.html">サイトについて</a></nav>
+</header>
+<main class="km" id="ll-main">
+<div class="intro"><svg viewBox="0 0 112 112" aria-hidden="true" fill="none" stroke="#1a443a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 63C4 31 20 8 55 6c38-1 54 25 52 56S84 109 52 106 4 95 4 63" fill="#e2ebda" stroke="none"/><g transform="rotate(-8 50 65)"><rect x="15" y="35" width="79" height="52" rx="9" fill="#eeab74"/><path d="M22 43h68M25 78h58" stroke="#9c5235" stroke-dasharray="3 5"/><path d="M79 51h20v21H79c-14 0-14-21 0-21Z" fill="#fffbee"/><circle cx="81" cy="61.5" r="3" fill="#1a443a"/></g><circle cx="40" cy="31" r="20" fill="#ffdb77"/><circle cx="40" cy="31" r="15" stroke-width="1.4" stroke="#b68131"/><path d="m34 23 6 8 6-8m-12 8h12m-12 5h12m-6-5v10M73 16v12m-6-6h12M90 9v7m-3-4h6"/></svg><div><span class="kicker">Cash planner</span><h1>おつりメーカー</h1></div><p class="lede">お会計のあと、必要な硬貨が何枚残るか。今の財布でできる支払い方を探します。</p></div>
+<noscript><p class="problem">ご利用にはブラウザのJavaScriptを有効にしてください。</p></noscript>
+<div class="layout">
+<section class="boxed stack noprint" aria-label="支払う金額と財布">
+  <div class="spread"><h2><span class="number-tag">1</span>いくらのお会計？</h2><button type="button" class="minor plain" id="reset-money">リセット</button></div>
+  <label class="unit yen-bill"><input aria-label="お会計の金額" id="bill" type="text" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="750">円</label>
+  <div class="cols"><label><span class="legend">残したい硬貨</span><select id="want-coin"></select></label><label><span class="legend">支払い後に必要な枚数</span><select id="want-count"></select></label></div>
+  <div class="tight"><span class="micro">例を試すと、今の入力が置き換わります。</span>
+    <div class="choices" id="money-examples"><button class="minor" data-example="0">ロッカー</button><button class="minor" data-example="1">集金袋</button><button class="minor" data-example="2">コピー</button></div>
+  </div>
+  <div class="tight topline"><div class="spread"><h2><span class="number-tag">2</span>財布の中身</h2><strong id="wallet-sum"></strong></div>
+  <p class="micro">金額をタップして1枚追加。枚数の直接入力もできます。各20枚まで。</p>
+  <div id="wallet" class="wallet"></div>
+  <button type="button" class="plain minor" id="clear-wallet">財布だけ空にする</button>
+  </div>
+  <p role="alert" class="problem" id="money-error"></p>
+  <button class="main-action" id="calc-money" type="button">支払い方を見る　↓</button>
+</section>
+<div class="stack sticky-output">
+  <section id="money-result" aria-label="計算結果" tabindex="-1" aria-live="polite" class="stack"></section>
+  <p class="micro">高額な金種からおつりが出ると仮定します。店頭で受け付けてもらえる払い方や、実際のおつりは異なります。</p>
+</div>
+</div>
+<section class="help tight"><h2>おつりメーカーの使い方</h2>
+<p>明日の集金やコインロッカーに使う硬貨を、今日の会計で用意したいときに。お会計と、支払ったあとに財布に残したい硬貨を入力します。今ある硬貨も含め、必要な枚数を残せる払い方を探します。</p>
+<details><summary>どんな順で支払い方を選ぶ？</summary>
+<p>必要な硬貨の不足が少ない順、次に渡す紙幣・硬貨の合計枚数が少ない順、最後に渡す金額が小さい順に選びます。比較用の「少ない枚数で支払う場合」は、必要な硬貨を考えずに選んだ案です。</p></details>
+<details><summary>計算の範囲と注意点</summary>
+<p>日本円の現金で、金額は1〜99,999、紙幣と硬貨は各20枚まで。二千円札は支払いに使えますが、おつりには含めません。おつりが一万円以上になる渡し方は対象外です。店舗や精算機で釣り銭の指定や過払いに対応していない場合は、案内に従ってください。</p></details>
+<p>計算はこの画面内で行います。金額や財布の情報を送信したり、ブラウザの保存領域に記録したりしません。</p>
+</section>
+
+<footer class="footerline"><a href="/#tools">無料ツール一覧へ</a><a href="/contact.html">お問い合わせ</a><a href="/privacy.html">プライバシー</a><span>© KAZ &amp; MIO</span></footer>
+</main>
+
+</body>
+</html>

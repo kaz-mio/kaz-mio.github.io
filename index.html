@@ -37,10 +37,10 @@
 <script src="assets/vendor/ScrollTrigger-3.13.0.min.js" defer></script>
 <script type="module" src="assets/home-film.mjs?v=20261213-1"></script>
 <script src="assets/analytics.js" defer></script>
-<script src="assets/home-search.js?v=20261230-2" defer></script>
+<script src="assets/home-search.js?v=20270102-1" defer></script>
 <script src="assets/home.js?v=20261230-2" defer></script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaz-mio.com/#website","url":"https://kaz-mio.com/","name":"KAZ & MIO | LIFE, LIGHTLY","description":"子育てと暮らしの無料ツールとメモ","inLanguage":"ja","publisher":{"@type":"Person","name":"MIO"},"sameAs":["https://x.com/kaaz361001","https://www.youtube.com/@aikara-studio"]},{"@type":"WebPage","@id":"https://kaz-mio.com/#webpage","url":"https://kaz-mio.com/","name":"子育てと暮らしの無料ツールとメモ","isPartOf":{"@id":"https://kaz-mio.com/#website"},"dateModified":"2026-12-16"}]}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://kaz-mio.com/#website","url":"https://kaz-mio.com/","name":"KAZ & MIO | LIFE, LIGHTLY","description":"子育てと暮らしの無料ツールとメモ","inLanguage":"ja","publisher":{"@type":"Person","name":"MIO"},"sameAs":["https://x.com/kaaz361001","https://www.youtube.com/@aikara-studio"]},{"@type":"WebPage","@id":"https://kaz-mio.com/#webpage","url":"https://kaz-mio.com/","name":"子育てと暮らしの無料ツールとメモ","isPartOf":{"@id":"https://kaz-mio.com/#website"},"dateModified":"2027-01-02"}]}
 </script>
 <script src="/assets/site-dates.js?v=20260912-1" defer></script>
 </head>
@@ -130,6 +130,8 @@
       <button type="button" data-topic="house" aria-pressed="false" aria-controls="house-tools house-read">家づくり</button>
     </div>
     <div class="tool-entry" id="quick-tools" data-path="quick">
+      <a href="change_maker.html" data-route-intent="home_tool" data-placement="hero"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V6q0-2 2-2h12v4M3 8h16q2 0 2 2v9q0 2-2 2H5q-2 0-2-2Z"/><path d="M21 12h-5a2.5 2.5 0 0 0 0 5h5"/></svg><span>おつりメーカー<small>欲しい小銭を残す支払い方を計算</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
+      <a href="last_garbage_day.html" data-route-intent="home_tool" data-placement="hero"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-13 5 3 3 5-5"/></svg><span>最後のゴミの日<small>引っ越し前の最終収集日と残り回数</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="kids_size_check.html" data-route-intent="home_size" data-placement="hero"><span class="icon i-shirt" aria-hidden="true"></span><span>服と靴のサイズ<small>身長からサイズの目安を確認</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="outing_checklist.html" data-route-intent="home_outing" data-placement="hero"><span class="icon i-backpack" aria-hidden="true"></span><span>お出かけの持ち物<small>行き先に合わせてリストを作成</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
       <a href="family_stay_search.html" data-route-intent="home_stay" data-placement="hero"><span class="icon i-bed-double" aria-hidden="true"></span><span>子連れの宿・食事<small>家族に合う条件で検索</small></span><span class="icon i-arrow" aria-hidden="true"></span></a>
@@ -191,6 +193,8 @@
 <div class="catalog-content">
 <label class="search-box"><span class="icon i-search" aria-hidden="true"></span><input id="tool-search" type="search" aria-label="ツールを絞り込む" placeholder="例：おむつ、家づくり、家計" data-search="tools-list" aria-controls="tools-list"></label>
 <p class="search-status" id="tools-list-status" role="status"></p><ul class="catalog-list" id="tools-list">
+<li data-search-item><a href="change_maker.html" data-route-intent="home_tool" data-placement="catalog">おつりメーカー｜必要な小銭を残す支払い方を計算</a></li>
+<li data-search-item><a href="last_garbage_day.html" data-route-intent="home_tool" data-placement="catalog">最後のゴミの日｜引っ越し前の最終収集日と残り回数</a></li>
 <li data-search-item><a href="baby_circle_fit_check.html" data-route-intent="home_tool" data-placement="catalog">ベビーサークル置ける？部屋サイズ診断ツール｜買う前の配置チェック</a></li>
 <li data-search-item><a href="baby_stock_manager.html" data-route-intent="home_tool" data-placement="catalog">育児消耗品ストック管理ツール｜おむつ・おしりふき・ミルクの買い足し目安</a></li>
 <li data-search-item><a href="blog_revenue_diagnosis.html" data-route-intent="home_tool" data-placement="catalog">ブログ収益導線 無料診断｜10問で改善点を確認</a></li>

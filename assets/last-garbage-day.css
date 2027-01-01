@@ -1,0 +1,19 @@
+.km .pickup-rule{border-top:1px solid var(--rule);padding-top:16px}
+.km .rule-name{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}
+.km .pickup-dates{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.km .pickup-dates input{flex:1 1 155px}
+.km .pickup-dates button{flex:auto;font-size:.85rem}
+.km .date-list{display:flex;gap:6px;flex-wrap:wrap}
+.km .date-list button{font-size:.8rem;padding:7px 10px;color:var(--fir);background:#eef3e8;border-color:#d9e3d3}
+.km .rule-result{padding:18px 20px}
+.km .rule-result .last-date{font-weight:700;font-size:1.48rem;line-height:1.5;letter-spacing:.02em}
+.km .rule-result.urgent{border-left:4px solid #b75a40}
+.km .rule-result.soon{border-left:4px solid #d59943}
+.km .rule-result li+li{margin-top:1px}
+.km .rule-result ul{columns:2 152px}
+.km .rule-result li{break-inside:avoid;font-size:.89rem}
+.km .pickup-rule .choices.nth button{padding:7px 4px;font-size:.85rem;flex-basis:37px}
+.km .pickup-rule .week button{font-size:.93rem}
+.km #example-banner button{margin-top:10px}
+.km #pickup-report .readout strong{font-size:1.27rem}
+@media print{.km #pickup-report{display:block}.km .rule-result{margin-top:10px}.km .rule-result details{display:none}}

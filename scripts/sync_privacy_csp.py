@@ -12,7 +12,8 @@ import re
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-PRIVATE = {"family_stay_search", "side_income_tax_memo", "childcare_budget_memo", "outing_checklist"}
+PRIVATE = {"family_stay_search", "side_income_tax_memo", "childcare_budget_memo", "outing_checklist",
+           "change_maker", "last_garbage_day", "tool_reader"}
 OFFLINE = {"housing_loan_calculator", "year_end_adjustment_forms"}
 EMBEDS = {"house_perspective_simulator", "house-perspective-app/homepage-embed-example"}
 HEAD = re.compile(r'(<head>\s*<meta charset="utf-8">)([ \t]*\n[ \t]*)?', re.I)
@@ -97,6 +98,18 @@ def policy(page, html, parsed):
         images.append("'self'")
         media.append("'self'")
         connections.append("'self'")
+        if page in {"change_maker", "last_garbage_day", "tool_reader"}:
+            # These calculators and the verified local PDF opener have no network API.
+            connections.clear()
+        if page == "tool_reader":
+            # Only reviewed, byte-pinned software from the local package may run.
+            # Its script body is never published in this repository.
+            if parsed.local or parsed.analytics:
+                raise ValueError("reader scripts must be pinned by digest")
+            pins = re.findall(r'"scriptHash":\s*"(sha256-[a-zA-Z0-9+/]{43}=)"', html)
+            if not pins:
+                raise ValueError("no approved release digest")
+            scripts.extend("'" + pin + "'" for pin in pins)
         if "fonts.googleapis.com" in html:
             styles.append("https://fonts.googleapis.com")
             fonts.append("https://fonts.gstatic.com")
